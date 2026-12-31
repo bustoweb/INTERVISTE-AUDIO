@@ -564,6 +564,21 @@
     width: 44px; height: 34px;
     border: none; background: transparent; cursor: pointer;
   }
+
+  .ticker-box{flex:1;min-width:160px;overflow:hidden;background:#020617;border:1px solid var(--border);border-radius:8px;padding:7px 0;white-space:nowrap}
+  .ticker-track{display:inline-block;padding-left:100%;font-weight:800;letter-spacing:.5px;animation:tickerScroll 14s linear infinite}
+  .ticker-box:hover .ticker-track{animation-play-state:paused}
+  @keyframes tickerScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+  #tickerText1,#remoteTickerText1{color:#38bdf8}#tickerText2,#remoteTickerText2{color:#34d399}
+  .ticker-edit-wrap{margin-bottom:12px}.ticker-input-group{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+  .ticker-input-group input[type="text"]{flex:1;min-width:120px;padding:8px 10px;font-size:.86rem}
+  .ticker-style-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:rgba(2,6,23,.38);border:1px solid rgba(148,163,184,.25);border-radius:8px;padding:6px 10px;font-size:.78rem;color:var(--muted)}
+  .ticker-style-item{display:inline-flex;align-items:center;gap:5px}.ticker-style-item input[type="color"]{width:28px;height:24px;padding:0}
+  .ticker-speed-wrap{display:inline-flex;align-items:center;gap:6px;flex:1;min-width:130px}.ticker-speed-wrap input{flex:1;min-width:70px}
+  .guest-live-tickers{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .code-modal{position:fixed;inset:0;background:rgba(2,6,23,.85);display:none;align-items:center;justify-content:center;z-index:300;padding:18px}
+  .code-modal.show{display:flex}.code-modal-card{background:#0f172a;border:2px solid #38bdf8;border-radius:14px;padding:18px;max-width:900px;width:100%;max-height:90vh;display:flex;flex-direction:column;gap:10px}
+  .code-modal-card textarea{width:100%;height:55vh;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:10px;font-family:monospace;font-size:.78rem}
 </style>
 </head>
 <body>
@@ -597,6 +612,7 @@
       <button type="button" class="bg-dot" data-theme="graphite" style="background:linear-gradient(135deg,#111827,#4b5563)" title="Grafite Pro" onclick="setBgTheme('graphite')"></button>
       <input type="color" id="customBgColor" class="bg-custom-input" value="#93c5fd" title="Scegli un colore libero" oninput="setCustomBgColor(this.value)">
     </div>
+    <button class="btn-primary" id="btnCopyAllCodeTop" onclick="copyAllAppCode(this)">📋 Copia tutto il codice</button>
     <button class="btn-secondary" onclick="playEntryBeep()">Test Bip</button>
     <button class="btn-amber" onclick="simulateGuestEntry()">Simula Ospite</button>
     <button class="btn-download-pc" onclick="downloadSelf()">Scarica Programma su PC (.html)</button>
@@ -618,6 +634,10 @@
     <div class="card-header">
       <div class="card-title">Collegamento Intervista Live</div>
       <span class="badge" id="guestConnBadge">Pronto</span>
+    </div>
+    <div class="guest-live-tickers">
+      <div class="ticker-box" id="remoteTickerBox1"><div class="ticker-track" id="remoteTickerText1">IN DIRETTA — CONDUZIONE IN STUDIO</div></div>
+      <div class="ticker-box" id="remoteTickerBox2"><div class="ticker-track" id="remoteTickerText2">INTERVISTA IN DIRETTA — IN ATTESA DELL'OSPITE</div></div>
     </div>
     <p style="color:var(--muted); margin-bottom:14px; font-size:0.92rem;">
       Inserisci il tuo nome e premi il pulsante verde per collegare il microfono alla regia.
@@ -679,8 +699,20 @@
       <!-- CANALE 1: HOST -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">Canale 1 — La Tua Voce (Regia)</div>
+          <div class="ticker-box" id="tickerBox1" title="Scritta scorrevole Traccia 1"><div class="ticker-track" id="tickerText1">IN DIRETTA — CONDUZIONE IN STUDIO</div></div>
           <span class="badge" id="hostMicBadge">Spento</span>
+        </div>
+        <div class="ticker-edit-wrap">
+          <label for="tickerInput1">Testo scritta scorrevole (Traccia 1 — modifica o cancella in ogni momento)</label>
+          <div class="ticker-input-group">
+            <input type="text" id="tickerInput1" value="IN DIRETTA — CONDUZIONE IN STUDIO" oninput="updateTickerText(1, this.value)">
+            <button type="button" class="btn-red" style="padding:8px 11px;" onclick="clearTicker(1)">Cancella</button>
+          </div>
+          <div class="ticker-style-row">
+            <span class="ticker-style-item">Testo <input type="color" id="tickerColor1" value="#38bdf8" oninput="updateTickerStyle(1)"></span>
+            <span class="ticker-style-item">Sfondo <input type="color" id="tickerBg1" value="#020617" oninput="updateTickerStyle(1)"></span>
+            <span class="ticker-speed-wrap">Vel. <input type="range" id="tickerSpeed1" min="1" max="10" step="1" value="5" oninput="updateTickerStyle(1)"> <strong id="tickerSpeedVal1">5/10</strong></span>
+          </div>
         </div>
         <button class="btn-primary" id="btnStartMic" style="width:100%;" onclick="initHostMic()">Attiva Microfono Regia</button>
         <div class="vu-wrap"><div class="vu-bar" id="hostVu"></div></div>
@@ -694,8 +726,20 @@
       <!-- CANALE 2: OSPITE -->
       <div class="card" id="guestCard">
         <div class="card-header">
-          <div class="card-title" id="guestCardTitle">Canale 2 — Ospite</div>
+          <div class="ticker-box" id="tickerBox2" title="Scritta scorrevole Traccia 2"><div class="ticker-track" id="tickerText2">INTERVISTA IN DIRETTA — IN ATTESA DELL'OSPITE</div></div><span id="guestCardTitle" style="display:none">Canale 2 — Ospite</span>
           <span class="badge" id="guestCardBadge">In attesa</span>
+        </div>
+        <div class="ticker-edit-wrap">
+          <label for="tickerInput2">Testo scritta scorrevole (Traccia 2 — chi si sta intervistando)</label>
+          <div class="ticker-input-group">
+            <input type="text" id="tickerInput2" value="INTERVISTA IN DIRETTA — IN ATTESA DELL'OSPITE" oninput="ticker2UserEdited=true; updateTickerText(2, this.value)">
+            <button type="button" class="btn-red" style="padding:8px 11px;" onclick="clearTicker(2)">Cancella</button>
+          </div>
+          <div class="ticker-style-row">
+            <span class="ticker-style-item">Testo <input type="color" id="tickerColor2" value="#34d399" oninput="updateTickerStyle(2)"></span>
+            <span class="ticker-style-item">Sfondo <input type="color" id="tickerBg2" value="#020617" oninput="updateTickerStyle(2)"></span>
+            <span class="ticker-speed-wrap">Vel. <input type="range" id="tickerSpeed2" min="1" max="10" step="1" value="5" oninput="updateTickerStyle(2)"> <strong id="tickerSpeedVal2">5/10</strong></span>
+          </div>
         </div>
         <div style="font-size:0.86rem; color:var(--muted); min-height:36px;" id="guestCardInfo">
           Nessun ospite collegato. Il bordo diventerà verde acceso all'ingresso.
@@ -831,9 +875,19 @@
     <div class="save-pc-text">
       <strong>Vuoi salvare una copia pulita del programma sul tuo PC?</strong> Scarica il file HTML singolo e aprilo quando vuoi con Chrome o Edge.
     </div>
-    <button class="btn-download-pc" onclick="downloadSelf()">Scarica Programma su PC (.html)</button>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn-primary" id="btnCopyAllCodeBottom" onclick="copyAllAppCode(this)">📋 Copia tutto il codice</button>
+      <button class="btn-download-pc" onclick="downloadSelf()">Scarica Programma su PC (.html)</button>
+    </div>
   </div>
 </div>
+<div class="code-modal" id="codeModal"><div class="code-modal-card">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><strong>Codice completo HTML di PodCast Studio Live</strong>
+  <div style="display:flex;gap:8px;"><button class="btn-green" type="button" onclick="selectAndCopyModalCode()">📋 Seleziona e Copia</button>
+  <button class="btn-secondary" type="button" onclick="closeCodeModal()">Chiudi</button></div></div>
+  <div style="font-size:.82rem;color:#94a3b8;" id="codeModalHint">Se il tasto copia viene bloccato, clicca nel riquadro e premi Ctrl+A poi Ctrl+C.</div>
+  <textarea id="codeModalTextarea" readonly></textarea>
+</div></div>
 
 <!-- Librerie opzionali caricate in modo non bloccante -->
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
@@ -1093,9 +1147,22 @@ function loadSavedBgTheme() {
   setBgTheme('azzurrino', false);
 }
 
+const DEFAULT_TICKER_1='IN DIRETTA — CONDUZIONE IN STUDIO';
+const DEFAULT_TICKER_2="INTERVISTA IN DIRETTA — IN ATTESA DELL'OSPITE";
+let ticker2UserEdited=false;
+function speedToSeconds(v){const s=Math.max(1,Math.min(10,parseInt(v,10)||5));return (26-((s-1)*(22/9))).toFixed(1)+'s';}
+function getTickerConfig(n){return{text:document.getElementById('tickerInput'+n)?.value??'',color:document.getElementById('tickerColor'+n)?.value||(n===1?'#38bdf8':'#34d399'),bg:document.getElementById('tickerBg'+n)?.value||'#020617',speed:parseInt(document.getElementById('tickerSpeed'+n)?.value||'5',10)};}
+function applyTickerVisual(boxId,textId,cfg){const box=document.getElementById(boxId),txt=document.getElementById(textId);if(box)box.style.background=cfg.bg;if(txt){txt.textContent=cfg.text;txt.style.color=cfg.color;txt.style.animationDuration=speedToSeconds(cfg.speed);txt.style.display=cfg.text.trim()===''?'none':'inline-block';}}
+function updateTickerText(n,val){const c=getTickerConfig(n);c.text=val;applyTickerVisual('tickerBox'+n,'tickerText'+n,c);saveTickers();broadcastTickers();}
+function updateTickerStyle(n){const c=getTickerConfig(n),l=document.getElementById('tickerSpeedVal'+n);if(l)l.textContent=c.speed+'/10';applyTickerVisual('tickerBox'+n,'tickerText'+n,c);saveTickers();broadcastTickers();}
+function clearTicker(n){if(n===2)ticker2UserEdited=true;const i=document.getElementById('tickerInput'+n);if(i){i.value='';i.focus();}updateTickerText(n,'');}
+function saveTickers(){try{localStorage.setItem('psl_tickers_v2',JSON.stringify({t1:getTickerConfig(1),t2:getTickerConfig(2)}));}catch(e){}}
+function loadSavedTickers(){try{const s=JSON.parse(localStorage.getItem('psl_tickers_v2'));if(s){[1,2].forEach(n=>{const c=s['t'+n];if(!c)return;const i=document.getElementById('tickerInput'+n),col=document.getElementById('tickerColor'+n),bg=document.getElementById('tickerBg'+n),sp=document.getElementById('tickerSpeed'+n),l=document.getElementById('tickerSpeedVal'+n);if(i&&typeof c.text==='string')i.value=c.text;if(col&&c.color)col.value=c.color;if(bg&&c.bg)bg.value=c.bg;if(sp&&c.speed)sp.value=c.speed;if(l&&c.speed)l.textContent=c.speed+'/10';applyTickerVisual('tickerBox'+n,'tickerText'+n,getTickerConfig(n));});return;}}catch(e){}updateTickerStyle(1);updateTickerStyle(2);}
+function broadcastTickers(){if(currentConn&&currentConn.open){try{currentConn.send({type:'tickers',t1:getTickerConfig(1),t2:getTickerConfig(2)});}catch(e){}}}
 window.addEventListener('DOMContentLoaded', () => {
   loadSavedBgTheme();
   loadSavedPalette();
+  loadSavedTickers();
   const params = new URLSearchParams(window.location.search);
   const joinId = params.get('join');
   if (joinId) {
@@ -1215,6 +1282,7 @@ function onGuestEntered(name) {
   badge.classList.add('live');
   document.getElementById('guestCardInfo').textContent = 'Segnale audio ospite collegato alle ' + ora + '.';
 
+  if(!ticker2UserEdited){const ti=document.getElementById('tickerInput2');if(ti)ti.value='INTERVISTA IN DIRETTA — '+guestName.toUpperCase();updateTickerText(2,ti?ti.value:'');}else broadcastTickers();
   document.getElementById('entryModalText').textContent = guestName + ' è entrato nella stanza alle ' + ora + '.';
   document.getElementById('entryModal').classList.add('show');
 }
@@ -1240,6 +1308,7 @@ function onGuestLeft() {
   badge.classList.remove('live');
   document.getElementById('guestCardInfo').textContent = 'In attesa di un nuovo collegamento.';
   document.getElementById('guestVu').style.width = '0%';
+  if(!ticker2UserEdited){const ti=document.getElementById('tickerInput2');if(ti)ti.value=DEFAULT_TICKER_2;updateTickerText(2,DEFAULT_TICKER_2);}
 }
 
 function simulateGuestEntry() {
@@ -1319,6 +1388,7 @@ function initHostPeer() {
           guestName = data.name || 'Ospite';
         }
       });
+      conn.on('open', broadcastTickers);
       conn.on('close', onGuestLeft);
     });
     peer.on('call', async (call) => {
@@ -1444,6 +1514,7 @@ async function joinAsGuest() {
     gPeer.on('open', () => {
       const conn = gPeer.connect(window.targetRoomId);
       conn.on('open', () => conn.send({ type: 'hello', name }));
+      conn.on('data', (data) => { if(data&&data.type==='tickers'){ if(data.t1)applyTickerVisual('remoteTickerBox1','remoteTickerText1',typeof data.t1==='string'?{text:data.t1,color:'#38bdf8',bg:'#020617',speed:5}:data.t1); if(data.t2)applyTickerVisual('remoteTickerBox2','remoteTickerText2',typeof data.t2==='string'?{text:data.t2,color:'#34d399',bg:'#020617',speed:5}:data.t2);} });
       const call = gPeer.call(window.targetRoomId, stream);
       call.on('stream', (hostAudio) => {
         const el = document.getElementById('guestRemoteAudio');
@@ -2211,8 +2282,10 @@ function exportEmbedCard() {
 }
 
 // ===== SCARICA PROGRAMMA PULITO SU PC =====
-function downloadSelf() {
+function getCleanAppHtml() {
   const clone = document.documentElement.cloneNode(true);
+  const cm=clone.querySelector('#codeModal'); if(cm)cm.classList.remove('show');
+  const cmTa=clone.querySelector('#codeModalTextarea'); if(cmTa)cmTa.textContent='';
 
   // Ripristina stato pulito iniziale nella copia esportata
   const resetClass = (id, cls) => { const el = clone.querySelector('#' + id); if (el) el.classList.remove(cls); };
@@ -2278,7 +2351,10 @@ function downloadSelf() {
   const guestVu = clone.querySelector('#guestVu');
   if (guestVu) guestVu.style.width = '0%';
 
-  const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+  return '<!DOCTYPE html>\n' + clone.outerHTML;
+}
+function downloadSelf() {
+  const html = getCleanAppHtml();
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -2289,6 +2365,14 @@ function downloadSelf() {
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+async function copyAllAppCode(btn){const code=getCleanAppHtml();let copied=false;
+ if(navigator.clipboard&&navigator.clipboard.writeText){try{await navigator.clipboard.writeText(code);copied=true;}catch(e){}}
+ if(!copied){try{const ta=document.createElement('textarea');ta.value=code;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();copied=document.execCommand('copy');document.body.removeChild(ta);}catch(e){}}
+ if(copied&&btn){const o=btn.textContent;btn.textContent='✓ Codice copiato!';setTimeout(()=>btn.textContent=o,2500);}else openCodeModal(code);}
+function openCodeModal(code){const m=document.getElementById('codeModal'),ta=document.getElementById('codeModalTextarea');if(!m||!ta)return;ta.value=code;m.classList.add('show');setTimeout(()=>{ta.focus();ta.select();},50);}
+function selectAndCopyModalCode(){const ta=document.getElementById('codeModalTextarea'),hint=document.getElementById('codeModalHint');if(!ta)return;ta.focus();ta.select();try{if(document.execCommand('copy')&&hint)hint.textContent='✓ Codice copiato negli appunti!';}catch(e){}}
+function closeCodeModal(){const m=document.getElementById('codeModal');if(m)m.classList.remove('show');}
 </script>
 </body>
 </html>
