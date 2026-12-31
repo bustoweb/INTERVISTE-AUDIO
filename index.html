@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
-<head>
+<html lang="it" style="--bg: #0f2240; --panel: rgba(15, 31, 61, 0.88); --panel-2: rgba(23, 45, 84, 0.92); --border: #60a5fa; --muted: #cbd5e1;"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PodCast Studio Live</title>
@@ -166,9 +165,7 @@
     box-shadow: 0 0 14px rgba(16, 185, 129, 0.4);
     border: 1px solid #34d399;
   }
-  .btn-download-pc:hover {
-    filter: brightness(1.1);
-  }
+  .btn-download-pc:hover { filter: brightness(1.1); }
 
   .container {
     max-width: 1180px;
@@ -177,6 +174,31 @@
   }
   .view { display: none; }
   .view.active { display: block; }
+
+  /* Toast Notification */
+  .toast-wrap {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 400;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 380px;
+  }
+  .toast {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #38bdf8;
+    border-left: 4px solid #38bdf8;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  }
+  .toast.warn { border-color: #f59e0b; border-left-color: #f59e0b; color: #fef3c7; }
+  .toast.ok { border-color: #10b981; border-left-color: #10b981; color: #d1fae5; }
 
   /* Guest Status Banner */
   .guest-banner {
@@ -216,14 +238,8 @@
     background: var(--green);
     box-shadow: 0 0 12px var(--green);
   }
-  .status-title {
-    font-size: 1.08rem;
-    font-weight: 800;
-  }
-  .status-sub {
-    font-size: 0.85rem;
-    color: var(--muted);
-  }
+  .status-title { font-size: 1.08rem; font-weight: 800; }
+  .status-sub { font-size: 0.85rem; color: var(--muted); }
   .guest-banner.connected .status-sub { color: #d1fae5; }
 
   /* Grid & Cards */
@@ -251,9 +267,139 @@
     margin-bottom: 14px;
     gap: 8px;
   }
-  .card-title {
-    font-size: 1rem;
-    font-weight: 700;
+  .card-title { font-size: 1rem; font-weight: 700; }
+  .ticker-box {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    background: rgba(2, 6, 23, 0.78);
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    border-radius: 8px;
+    padding: 7px 10px;
+    position: relative;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+  }
+  .ticker-box.ticker-ch2 { border-color: rgba(16, 185, 129, 0.6); }
+  .ticker-track {
+    display: inline-block;
+    white-space: nowrap;
+    padding-left: 100%;
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+    color: #38bdf8;
+    animation: tickerScroll 14s linear infinite;
+  }
+  .ticker-box.ticker-ch2 .ticker-track { color: #34d399; }
+  .ticker-box:hover .ticker-track { animation-play-state: paused; }
+  @keyframes tickerScroll {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-100%); }
+  }
+  .ticker-edit-wrap { margin-bottom: 12px; }
+  .ticker-input-group {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .ticker-input-group input[type="text"] {
+    flex: 1;
+    min-width: 120px;
+    padding: 8px 10px;
+    font-size: 0.86rem;
+    border-color: rgba(148, 163, 184, 0.45);
+  }
+  .ticker-style-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: rgba(2, 6, 23, 0.38);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .ticker-style-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .ticker-style-item input[type="color"] {
+    width: 28px;
+    height: 24px;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.4);
+    padding: 0;
+  }
+  .ticker-speed-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 130px;
+  }
+  .ticker-speed-wrap input[type="range"] { flex: 1; min-width: 70px; }
+
+  .code-modal, .confirm-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+    padding: 18px;
+  }
+  .code-modal.show, .confirm-modal.show { display: flex; }
+  .code-modal-card {
+    background: #0f172a;
+    border: 2px solid #38bdf8;
+    border-radius: 14px;
+    padding: 18px;
+    max-width: 900px;
+    width: 100%;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.75);
+  }
+  .code-modal-card textarea {
+    width: 100%;
+    height: 55vh;
+    background: #020617;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    resize: vertical;
+  }
+  .confirm-card {
+    background: #0f172a;
+    border: 2px solid var(--red);
+    border-radius: 14px;
+    padding: 22px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.7);
+  }
+  .confirm-card h3 { font-size: 1.15rem; margin-bottom: 8px; }
+  .confirm-card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 16px; }
+  .confirm-actions { display: flex; gap: 10px; justify-content: center; }
+
+  .guest-live-tickers {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
   }
   .badge {
     font-size: 0.75rem;
@@ -272,12 +418,7 @@
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
   /* Inputs */
-  .input-row {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-  }
+  .input-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
   input[type="text"], input[type="email"], select {
     background: var(--bg);
     color: var(--text);
@@ -288,11 +429,7 @@
     flex: 1;
     min-width: 180px;
   }
-  input[type="range"] {
-    width: 100%;
-    accent-color: var(--accent);
-    cursor: pointer;
-  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
   label {
     display: block;
     font-size: 0.82rem;
@@ -317,12 +454,156 @@
     background: linear-gradient(90deg, #10b981 0%, #f59e0b 75%, #ef4444 100%);
     transition: width 0.06s linear;
   }
-  .controls-row {
+  .controls-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+
+  /* Sigle e Musica di Sottofondo */
+  .jingles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .jingle-box {
+    background: rgba(2, 6, 23, 0.52);
+    border: 1px dashed rgba(148, 163, 184, 0.4);
+    border-radius: 10px;
+    padding: 10px 12px;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .jingle-box.loaded {
+    border: 1px solid var(--green);
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.22);
+  }
+  .jingle-top {
     display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .jingle-title { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+  .jingle-file {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .jingle-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .jingle-actions button { padding: 6px 10px; font-size: 0.78rem; }
+
+  .bgm-box {
+    background: rgba(2, 6, 23, 0.56);
+    border: 1px dashed rgba(56, 189, 248, 0.45);
+    border-radius: 10px;
+    padding: 11px 14px;
+    margin-bottom: 12px;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .bgm-box.loaded {
+    border: 1px solid #38bdf8;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+  }
+  .bgm-controls {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    margin-top: 10px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(148, 163, 184, 0.18);
   }
+  .bgm-vol-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 220px;
+  }
+  .bgm-vol-wrap input[type="range"] { flex: 1; }
+  .bgm-fade-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    width: 100%;
+    margin-top: 4px;
+  }
+  .bgm-fade-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 8px;
+    padding: 6px 10px;
+  }
+  .bgm-fade-item input[type="range"] { flex: 1; min-width: 80px; }
+  .bgm-vol-btn {
+    padding: 4px 10px !important;
+    font-size: 0.85rem !important;
+    font-weight: 800 !important;
+    min-width: 32px;
+  }
+  .bgm-vol-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+  .bgm-duck-box {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.58);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-top: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .bgm-duck-params {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+  }
+  .bgm-duck-params.disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .bgm-duck-param {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 200px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .bgm-duck-param input[type="range"] { flex: 1; min-width: 80px; }
+  .bgm-duck-param select {
+    padding: 5px 8px;
+    font-size: 0.8rem;
+    min-width: 110px;
+    flex: 0 0 auto;
+  }
+  .bgm-adapt-info { font-size: 0.78rem; color: #93c5fd; margin-top: 6px; }
+  .bgm-loop-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin: 0;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* Stereo Track Stage */
   .track-stage {
     position: relative;
     margin: 12px 0;
@@ -332,18 +613,9 @@
     background: #070c18;
     transition: border-color 0.3s, box-shadow 0.3s, border-style 0.3s;
   }
-  .track-stage.recording {
-    border: 2px solid #ef4444;
-    box-shadow: 0 0 22px rgba(239, 68, 68, 0.35);
-  }
-  .track-stage.paused {
-    border: 2px solid #f59e0b;
-    box-shadow: 0 0 18px rgba(245, 158, 11, 0.3);
-  }
-  .track-stage.active-track {
-    border: 2px solid #38bdf8;
-    box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
-  }
+  .track-stage.recording { border: 2px solid #ef4444; box-shadow: 0 0 22px rgba(239, 68, 68, 0.35); }
+  .track-stage.paused { border: 2px solid #f59e0b; box-shadow: 0 0 18px rgba(245, 158, 11, 0.3); }
+  .track-stage.active-track { border: 2px solid #38bdf8; box-shadow: 0 0 24px rgba(56, 189, 248, 0.35); }
   .track-header-strip {
     display: flex;
     justify-content: space-between;
@@ -357,25 +629,12 @@
     gap: 8px;
     flex-wrap: wrap;
   }
-  .track-legend {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-  }
-  .legend-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .legend-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #64748b;
-  }
-  .track-stage.recording .legend-dot.ch-l { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
-  .track-stage.recording .legend-dot.ch-r { background: #10b981; box-shadow: 0 0 8px #10b981; }
+  .track-legend { display: flex; gap: 12px; align-items: center; }
+  .legend-pill { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 9px; height: 9px; border-radius: 50%; background: #64748b; }
+  .track-stage.recording .legend-dot.ch-l,
   .track-stage.active-track .legend-dot.ch-l { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+  .track-stage.recording .legend-dot.ch-r,
   .track-stage.active-track .legend-dot.ch-r { background: #10b981; box-shadow: 0 0 8px #10b981; }
   .track-stage.paused .legend-dot { background: #f59e0b; }
   .waveform-box {
@@ -408,29 +667,15 @@
     display: block;
     transition: all 0.3s ease;
   }
-  .player-box.is-placeholder audio {
-    opacity: 0.45;
-    pointer-events: none;
-  }
+  .player-box.is-placeholder audio { opacity: 0.45; pointer-events: none; }
   .player-box.is-active {
     background: rgba(7, 18, 38, 0.92);
     border: 2px solid var(--green);
     box-shadow: 0 0 20px rgba(16, 185, 129, 0.28);
   }
-  .player-box.is-active audio {
-    opacity: 1;
-    pointer-events: auto;
-  }
-  .player-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 8px;
-  }
-  audio {
-    width: 100%;
-    margin: 10px 0 4px;
-  }
+  .player-box.is-active audio { opacity: 1; pointer-events: auto; }
+  .player-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  audio { width: 100%; margin: 10px 0 4px; }
   .notice {
     font-size: 0.83rem;
     color: var(--muted);
@@ -464,13 +709,8 @@
     justify-content: space-between;
     gap: 12px;
   }
-  .save-pc-text {
-    font-size: 0.88rem;
-    color: var(--muted);
-  }
-  .save-pc-text strong {
-    color: var(--text);
-  }
+  .save-pc-text { font-size: 0.88rem; color: var(--muted); }
+  .save-pc-text strong { color: var(--text); }
 
   /* Fullscreen Alert Popup when Guest Enters */
   .entry-modal {
@@ -499,16 +739,8 @@
     from { border-color: #10b981; transform: scale(1); }
     to { border-color: #6ee7b7; transform: scale(1.02); }
   }
-  .entry-card h2 {
-    font-size: 1.7rem;
-    margin-bottom: 8px;
-    color: #fff;
-  }
-  .entry-card p {
-    color: #d1fae5;
-    margin-bottom: 18px;
-    font-size: 1.05rem;
-  }
+  .entry-card h2 { font-size: 1.7rem; margin-bottom: 8px; color: #fff; }
+  .entry-card p { color: #d1fae5; margin-bottom: 18px; font-size: 1.05rem; }
 
   /* Guest Mode View */
   #guestModeWrap {
@@ -544,44 +776,22 @@
     border-radius: 10px;
     box-shadow: 0 12px 35px rgba(0,0,0,0.6);
   }
-  .palette-row {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-  }
+  .palette-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
   .swatch {
     width: 32px; height: 32px; border-radius: 50%;
     border: 2px solid #fff;
     cursor: pointer;
   }
-  .color-pickers {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
+  .color-pickers { display: flex; gap: 10px; align-items: center; }
   input[type="color"] {
     width: 44px; height: 34px;
     border: none; background: transparent; cursor: pointer;
   }
-
-  .ticker-box{flex:1;min-width:160px;overflow:hidden;background:#020617;border:1px solid var(--border);border-radius:8px;padding:7px 0;white-space:nowrap}
-  .ticker-track{display:inline-block;padding-left:100%;font-weight:800;letter-spacing:.5px;animation:tickerScroll 14s linear infinite}
-  .ticker-box:hover .ticker-track{animation-play-state:paused}
-  @keyframes tickerScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
-  #tickerText1,#remoteTickerText1{color:#38bdf8}#tickerText2,#remoteTickerText2{color:#34d399}
-  .ticker-edit-wrap{margin-bottom:12px}.ticker-input-group{display:flex;gap:6px;align-items:center;margin-bottom:8px}
-  .ticker-input-group input[type="text"]{flex:1;min-width:120px;padding:8px 10px;font-size:.86rem}
-  .ticker-style-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:rgba(2,6,23,.38);border:1px solid rgba(148,163,184,.25);border-radius:8px;padding:6px 10px;font-size:.78rem;color:var(--muted)}
-  .ticker-style-item{display:inline-flex;align-items:center;gap:5px}.ticker-style-item input[type="color"]{width:28px;height:24px;padding:0}
-  .ticker-speed-wrap{display:inline-flex;align-items:center;gap:6px;flex:1;min-width:130px}.ticker-speed-wrap input{flex:1;min-width:70px}
-  .guest-live-tickers{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
-  .code-modal{position:fixed;inset:0;background:rgba(2,6,23,.85);display:none;align-items:center;justify-content:center;z-index:300;padding:18px}
-  .code-modal.show{display:flex}.code-modal-card{background:#0f172a;border:2px solid #38bdf8;border-radius:14px;padding:18px;max-width:900px;width:100%;max-height:90vh;display:flex;flex-direction:column;gap:10px}
-  .code-modal-card textarea{width:100%;height:55vh;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:10px;font-family:monospace;font-size:.78rem}
 </style>
 </head>
-<body>
+<body style="background: linear-gradient(135deg, rgb(219, 234, 254) 0%, rgb(147, 197, 253) 52%, rgb(186, 230, 253) 100%) fixed;">
+
+<div class="toast-wrap" id="toastWrap"></div>
 
 <header id="mainHeader">
   <div class="brand">
@@ -595,7 +805,7 @@
   <div class="header-actions">
     <div class="bg-picker-bar" title="Scegli colore di sfondo">
       <span class="bg-picker-label">Sfondo</span>
-      <button type="button" class="bg-dot" data-theme="azzurrino" style="background:linear-gradient(135deg,#dbeafe,#93c5fd)" title="Azzurrino Soft" onclick="setBgTheme('azzurrino')"></button>
+      <button type="button" class="bg-dot active" data-theme="azzurrino" style="background:linear-gradient(135deg,#dbeafe,#93c5fd)" title="Azzurrino Soft" onclick="setBgTheme('azzurrino')"></button>
       <button type="button" class="bg-dot" data-theme="celeste" style="background:linear-gradient(135deg,#bae6fd,#38bdf8)" title="Celeste Cielo" onclick="setBgTheme('celeste')"></button>
       <button type="button" class="bg-dot" data-theme="electric" style="background:linear-gradient(135deg,#0033ff,#0066ff)" title="Blu Elettrico" onclick="setBgTheme('electric')"></button>
       <button type="button" class="bg-dot" data-theme="ocean" style="background:linear-gradient(135deg,#0c4a6e,#0284c7)" title="Blu Oceano" onclick="setBgTheme('ocean')"></button>
@@ -628,6 +838,18 @@
   </div>
 </div>
 
+<!-- MODAL CONFERMA CANCELLAZIONE REGISTRAZIONE -->
+<div class="confirm-modal" id="deleteConfirmModal">
+  <div class="confirm-card">
+    <h3>Cancellare la registrazione?</h3>
+    <p>L'intervista corrente verrà eliminata. Le sigle e la musica di sottofondo caricate resteranno pronte per la prossima registrazione.</p>
+    <div class="confirm-actions">
+      <button class="btn-secondary" type="button" onclick="closeDeleteConfirm()">Annulla</button>
+      <button class="btn-red" type="button" onclick="confirmDeleteRecording()">Sì, Cancella</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODALITÀ OSPITE (quando si apre ?join=ID) -->
 <div id="guestModeWrap">
   <div class="card">
@@ -636,8 +858,12 @@
       <span class="badge" id="guestConnBadge">Pronto</span>
     </div>
     <div class="guest-live-tickers">
-      <div class="ticker-box" id="remoteTickerBox1"><div class="ticker-track" id="remoteTickerText1">IN DIRETTA — CONDUZIONE IN STUDIO</div></div>
-      <div class="ticker-box" id="remoteTickerBox2"><div class="ticker-track" id="remoteTickerText2">INTERVISTA IN DIRETTA — IN ATTESA DELL'OSPITE</div></div>
+      <div class="ticker-box" id="remoteTickerBox1">
+        <div class="ticker-track" id="remoteTickerText1">IN DIRETTA — CONDUZIONE IN STUDIO</div>
+      </div>
+      <div class="ticker-box ticker-ch2" id="remoteTickerBox2">
+        <div class="ticker-track" id="remoteTickerText2">INTERVISTA IN DIRETTA — IN ATTESA DELL'OSPITE</div>
+      </div>
     </div>
     <p style="color:var(--muted); margin-bottom:14px; font-size:0.92rem;">
       Inserisci il tuo nome e premi il pulsante verde per collegare il microfono alla regia.
@@ -649,7 +875,7 @@
     <button class="btn-green" id="btnGuestJoin" style="width:100%; padding:13px; font-size:1rem;" onclick="joinAsGuest()">Entra in Diretta Audio</button>
     <div class="vu-wrap" style="margin-top:16px;"><div class="vu-bar" id="guestSelfVu"></div></div>
     <div id="guestStatusMsg" class="notice">In attesa di collegamento...</div>
-    <audio id="guestRemoteAudio" autoplay></audio>
+    <audio id="guestRemoteAudio" autoplay=""></audio>
   </div>
 </div>
 
@@ -681,7 +907,7 @@
         <span class="badge" id="peerStatusBadge">Avvio rete...</span>
       </div>
       <div class="input-row">
-        <input type="text" id="inviteLinkInput" readonly value="Generazione link stanza in corso...">
+        <input type="text" id="inviteLinkInput" readonly="" value="Generazione link stanza in corso...">
         <button class="btn-primary" onclick="copyInviteLink()">Copia Link</button>
         <button class="btn-green" onclick="shareWhatsApp()">Invia su WhatsApp</button>
         <button class="btn-amber" onclick="shareEmailInvite()">Invia via Email</button>
@@ -689,23 +915,25 @@
       <div class="input-row" style="margin-bottom:0;">
         <input type="email" id="guestEmailInput" placeholder="Email ospite (facoltativa, usata per inviare invito e file audio)">
       </div>
-      <div class="notice" id="fileProtocolNotice" style="display:none;">
-        Attenzione: stai aprendo il file direttamente dal PC (<code>file://</code>). Puoi provare subito microfono, registrazione, bip, riascolto, cancellazione e copertina qui sul PC, ma per far collegare un ospite da casa sua dovrai caricare questo file su <strong>GitHub Pages</strong> o <strong>Netlify Drop</strong> (gratuito) e inviare il link <code>https://...</code>.
+      <div class="notice" id="fileProtocolNotice" style="display: none;">
+        Attenzione: stai aprendo il file direttamente dal PC (<code>file://</code>). Puoi provare subito microfono, registrazione, bip, sigle, musica, riascolto e copertina qui sul PC, ma per far collegare un ospite da casa sua dovrai caricare questo file su <strong>GitHub Pages</strong> o <strong>Netlify Drop</strong> (gratuito) e inviare il link <code>https://...</code>.
       </div>
     </div>
 
     <!-- MIXER 2 CANALI -->
     <div class="grid-2">
-      <!-- CANALE 1: HOST -->
+      <!-- TRACCIA 1: HOST CON SCRITTA SCORREVOLE -->
       <div class="card">
         <div class="card-header">
-          <div class="ticker-box" id="tickerBox1" title="Scritta scorrevole Traccia 1"><div class="ticker-track" id="tickerText1">IN DIRETTA — CONDUZIONE IN STUDIO</div></div>
+          <div class="ticker-box" id="tickerBox1" title="Scritta scorrevole Traccia 1 (passa col mouse per fermare)" style="background: rgb(2, 6, 23);">
+            <div class="ticker-track" id="tickerText1" style="color: rgb(56, 189, 248); animation-duration: 16.2s; display: inline-block;">IN DIRETTA — CONDUZIONE IN STUDIO</div>
+          </div>
           <span class="badge" id="hostMicBadge">Spento</span>
         </div>
         <div class="ticker-edit-wrap">
           <label for="tickerInput1">Testo scritta scorrevole (Traccia 1 — modifica o cancella in ogni momento)</label>
           <div class="ticker-input-group">
-            <input type="text" id="tickerInput1" value="IN DIRETTA — CONDUZIONE IN STUDIO" oninput="updateTickerText(1, this.value)">
+            <input type="text" id="tickerInput1" value="IN DIRETTA — CONDUZIONE IN STUDIO" placeholder="Scrivi qui il testo scorrevole della Traccia 1..." oninput="updateTickerText(1, this.value)">
             <button type="button" class="btn-red" style="padding:8px 11px;" onclick="clearTicker(1)">Cancella</button>
           </div>
           <div class="ticker-style-row">
@@ -715,7 +943,7 @@
           </div>
         </div>
         <button class="btn-primary" id="btnStartMic" style="width:100%;" onclick="initHostMic()">Attiva Microfono Regia</button>
-        <div class="vu-wrap"><div class="vu-bar" id="hostVu"></div></div>
+        <div class="vu-wrap"><div class="vu-bar" id="hostVu" style="width: 0%;"></div></div>
         <div class="controls-row">
           <span style="font-size:0.82rem; color:var(--muted); width:62px;">Volume</span>
           <input type="range" id="hostVol" min="0" max="1.5" step="0.05" value="1" oninput="updateVolumes()">
@@ -723,16 +951,18 @@
         </div>
       </div>
 
-      <!-- CANALE 2: OSPITE -->
+      <!-- TRACCIA 2: OSPITE CON SCRITTA SCORREVOLE -->
       <div class="card" id="guestCard">
         <div class="card-header">
-          <div class="ticker-box" id="tickerBox2" title="Scritta scorrevole Traccia 2"><div class="ticker-track" id="tickerText2">INTERVISTA IN DIRETTA — IN ATTESA DELL'OSPITE</div></div><span id="guestCardTitle" style="display:none">Canale 2 — Ospite</span>
+          <div class="ticker-box ticker-ch2" id="tickerBox2" title="Scritta scorrevole Traccia 2 (passa col mouse per fermare)" style="background: rgb(2, 6, 23);">
+            <div class="ticker-track" id="tickerText2" style="color: rgb(52, 211, 153); animation-duration: 16.2s; display: inline-block;">INTERVISTA IN DIRETTA — IN ATTESA DELL'OSPITE</div>
+          </div>
           <span class="badge" id="guestCardBadge">In attesa</span>
         </div>
         <div class="ticker-edit-wrap">
           <label for="tickerInput2">Testo scritta scorrevole (Traccia 2 — chi si sta intervistando)</label>
           <div class="ticker-input-group">
-            <input type="text" id="tickerInput2" value="INTERVISTA IN DIRETTA — IN ATTESA DELL'OSPITE" oninput="ticker2UserEdited=true; updateTickerText(2, this.value)">
+            <input type="text" id="tickerInput2" value="INTERVISTA IN DIRETTA — IN ATTESA DELL'OSPITE" placeholder="Scrivi qui nome e ruolo dell'intervistato..." oninput="ticker2UserEdited=true; updateTickerText(2, this.value)">
             <button type="button" class="btn-red" style="padding:8px 11px;" onclick="clearTicker(2)">Cancella</button>
           </div>
           <div class="ticker-style-row">
@@ -741,10 +971,8 @@
             <span class="ticker-speed-wrap">Vel. <input type="range" id="tickerSpeed2" min="1" max="10" step="1" value="5" oninput="updateTickerStyle(2)"> <strong id="tickerSpeedVal2">5/10</strong></span>
           </div>
         </div>
-        <div style="font-size:0.86rem; color:var(--muted); min-height:36px;" id="guestCardInfo">
-          Nessun ospite collegato. Il bordo diventerà verde acceso all'ingresso.
-        </div>
-        <div class="vu-wrap"><div class="vu-bar" id="guestVu"></div></div>
+        <div style="font-size:0.86rem; color:var(--muted); min-height:28px;" id="guestCardInfo">Nessun ospite collegato. Il bordo diventerà verde acceso all'ingresso.</div>
+        <div class="vu-wrap"><div class="vu-bar" id="guestVu" style="width: 0%;"></div></div>
         <div class="controls-row">
           <span style="font-size:0.82rem; color:var(--muted); width:62px;">Volume</span>
           <input type="range" id="guestVol" min="0" max="1.5" step="0.05" value="1" oninput="updateVolumes()">
@@ -756,8 +984,110 @@
     <!-- REGISTRAZIONE E PLAYER -->
     <div class="card">
       <div class="card-header">
-        <div class="card-title">2. Registrazione Intervista & Player Audio Stereo</div>
+        <div class="card-title">2. Registrazione Intervista &amp; Player Audio Stereo</div>
         <span class="badge" id="recBadge">Pronto</span>
+      </div>
+
+      <!-- SIGLA INIZIALE E SIGLA FINALE DA PC -->
+      <div class="jingles-grid">
+        <div class="jingle-box" id="jingleBoxIntro">
+          <div class="jingle-top">
+            <span class="jingle-title">Sigla Iniziale (prima dell'intervista)</span>
+            <span class="badge" id="jingleBadgeIntro">Nessuna</span>
+          </div>
+          <div class="jingle-file" id="jingleNameIntro">Nessun file caricato (MP3, WAV, OGG, M4A)</div>
+          <div class="jingle-actions">
+            <input type="file" id="introFileInput" accept="audio/*" style="display:none;" onchange="loadJingle('intro', event)">
+            <button type="button" class="btn-primary" onclick="document.getElementById('introFileInput').click()">Carica Sigla da PC</button>
+            <button type="button" class="btn-secondary" id="btnPreviewIntro" disabled="" onclick="togglePreviewJingle('intro')">▶ Prova</button>
+            <button type="button" class="btn-red" id="btnRemoveIntro" disabled="" onclick="removeJingle('intro')">Rimuovi</button>
+          </div>
+        </div>
+
+        <div class="jingle-box" id="jingleBoxOutro">
+          <div class="jingle-top">
+            <span class="jingle-title">Sigla Finale (alla fine dell'intervista)</span>
+            <span class="badge" id="jingleBadgeOutro">Nessuna</span>
+          </div>
+          <div class="jingle-file" id="jingleNameOutro">Nessun file caricato (MP3, WAV, OGG, M4A)</div>
+          <div class="jingle-actions">
+            <input type="file" id="outroFileInput" accept="audio/*" style="display:none;" onchange="loadJingle('outro', event)">
+            <button type="button" class="btn-primary" onclick="document.getElementById('outroFileInput').click()">Carica Sigla da PC</button>
+            <button type="button" class="btn-secondary" id="btnPreviewOutro" disabled="" onclick="togglePreviewJingle('outro')">▶ Prova</button>
+            <button type="button" class="btn-red" id="btnRemoveOutro" disabled="" onclick="removeJingle('outro')">Rimuovi</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MUSICA DI SOTTOFONDO (SOLO INTERVISTA, SIGLE ESCLUSE) -->
+      <div class="bgm-box" id="bgmBox">
+        <div class="jingle-top">
+          <span class="jingle-title">Musica di Sottofondo (adattata esattamente all'intervista, escluse sigle ed evanescenze)</span>
+          <span class="badge" id="bgmBadge">Nessuna</span>
+        </div>
+        <div class="jingle-file" id="bgmName">Nessun file caricato (MP3, WAV, OGG, M4A)</div>
+        <div class="jingle-actions">
+          <input type="file" id="bgmFileInput" accept="audio/*" style="display:none;" onchange="loadBgm(event)">
+          <button type="button" class="btn-primary" onclick="document.getElementById('bgmFileInput').click()">Carica Musica da PC</button>
+          <button type="button" class="btn-secondary" id="btnPreviewBgm" disabled="" onclick="togglePreviewBgm()">▶ Prova</button>
+          <button type="button" class="btn-red" id="btnRemoveBgm" disabled="" onclick="removeBgm()">Rimuovi</button>
+          <label class="bgm-loop-label">
+            <input type="checkbox" id="bgmLoopCheck" checked="" onchange="onMixSettingsChanged()">
+            Ripeti se più corta dell'intervista
+          </label>
+        </div>
+        <div class="bgm-controls">
+          <div class="bgm-vol-grid">
+            <div class="bgm-vol-wrap">
+              <span style="font-size:0.8rem; color:var(--muted); font-weight:700; white-space:nowrap;">Volume Musica</span>
+              <button type="button" class="btn-secondary bgm-vol-btn" onclick="nudgeBgmVolume(-5)" title="Abbassa musica">−</button>
+              <input type="range" id="bgmVolume" min="0" max="150" step="1" value="25" oninput="onBgmVolumeInput(this.value)" onchange="onMixSettingsChanged()">
+              <button type="button" class="btn-secondary bgm-vol-btn" onclick="nudgeBgmVolume(5)" title="Alza musica">+</button>
+              <strong id="bgmVolumeVal" style="min-width:42px; text-align:right; font-size:0.85rem; color:#38bdf8;">25%</strong>
+            </div>
+            <div class="bgm-vol-wrap">
+              <span style="font-size:0.8rem; color:var(--muted); font-weight:700; white-space:nowrap;">Volume Parlato</span>
+              <button type="button" class="btn-secondary bgm-vol-btn" onclick="nudgeSpeechVolume(-5)" title="Abbassa parlato">−</button>
+              <input type="range" id="speechVolume" min="50" max="200" step="1" value="100" oninput="onSpeechVolumeInput(this.value)" onchange="onMixSettingsChanged()">
+              <button type="button" class="btn-secondary bgm-vol-btn" onclick="nudgeSpeechVolume(5)" title="Alza parlato">+</button>
+              <strong id="speechVolumeVal" style="min-width:42px; text-align:right; font-size:0.85rem; color:#34d399;">100%</strong>
+            </div>
+          </div>
+          <div class="bgm-fade-grid">
+            <div class="bgm-fade-item">
+              <span style="font-size:0.78rem; color:var(--muted); font-weight:700; white-space:nowrap;">Evanescenza Entrata</span>
+              <input type="range" id="bgmFadeIn" min="0" max="10" step="0.5" value="1.5" oninput="onBgmFadeInput('in', this.value)" onchange="onMixSettingsChanged()">
+              <strong id="bgmFadeInVal" style="min-width:36px; text-align:right; font-size:0.82rem; color:#34d399;">1.5s</strong>
+            </div>
+            <div class="bgm-fade-item">
+              <span style="font-size:0.78rem; color:var(--muted); font-weight:700; white-space:nowrap;">Evanescenza Uscita</span>
+              <input type="range" id="bgmFadeOut" min="0" max="10" step="0.5" value="2.0" oninput="onBgmFadeInput('out', this.value)" onchange="onMixSettingsChanged()">
+              <strong id="bgmFadeOutVal" style="min-width:36px; text-align:right; font-size:0.82rem; color:#fbbf24;">2.0s</strong>
+            </div>
+          </div>
+          <div class="bgm-duck-box">
+            <label class="bgm-loop-label" style="color:var(--text); font-weight:700;">
+              <input type="checkbox" id="bgmDuckCheck" onchange="onDuckToggle()">
+              Auto-Ducking: musica piena nelle pause, si abbassa in automatico quando c'è il parlato
+            </label>
+            <div class="bgm-duck-params disabled" id="bgmDuckParams">
+              <div class="bgm-duck-param">
+                <span style="white-space:nowrap;">Musica sul parlato</span>
+                <input type="range" id="bgmDuckLevel" min="0" max="80" step="1" value="25" oninput="onDuckLevelInput(this.value)" onchange="onMixSettingsChanged()">
+                <strong id="bgmDuckLevelVal" style="min-width:36px; text-align:right; color:#fbbf24;">25%</strong>
+              </div>
+              <div class="bgm-duck-param" style="flex:0 0 auto; min-width:190px;">
+                <span style="white-space:nowrap;">Sensibilità voce</span>
+                <select id="bgmDuckSens" onchange="onMixSettingsChanged()">
+                  <option value="high">Alta</option>
+                  <option value="medium" selected="">Media</option>
+                  <option value="low">Bassa</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bgm-adapt-info" id="bgmAdaptInfo">La musica parte dopo la sigla iniziale (o dopo l'evanescenza iniziale se non c'è sigla) e termina prima dell'evanescenza finale, adattata ai minuti e secondi esatti della sola finestra utile.</div>
       </div>
 
       <div class="track-stage" id="trackStage">
@@ -774,13 +1104,13 @@
       <div class="rec-bar">
         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
           <button class="btn-red" id="btnRecStart" onclick="startRecording()">● REC</button>
-          <button class="btn-white" id="btnRecPause" disabled onclick="togglePauseRecording()">❚❚ Pausa</button>
-          <button class="btn-orange" id="btnRecStop" disabled onclick="stopRecording()">■ Stop</button>
+          <button class="btn-white" id="btnRecPause" disabled="" onclick="togglePauseRecording()">❚❚ Pausa</button>
+          <button class="btn-orange" id="btnRecStop" disabled="" onclick="stopRecording()">■ Stop</button>
           <button class="btn-primary" id="btnRecShare" onclick="shareRecordingOrLink()" title="Condividi l'audio registrato o il link della diretta">Condividi</button>
         </div>
         <div class="timer" id="recTimer">00:00</div>
       </div>
-      <div class="notice-amber" id="shareStatusHint"></div>
+      <div class="notice-amber" id="shareStatusHint" style="display: none;"></div>
       <div id="encodingStatus" style="font-size:0.85rem; color:var(--amber); margin-top:8px; display:none;"></div>
 
       <div class="player-box is-placeholder" id="playerBox">
@@ -788,18 +1118,18 @@
           <strong id="recordedFileName">Traccia audio di esempio (nessuna registrazione attiva)</strong>
           <span class="badge" id="recordedFileSize">In attesa di REC</span>
         </div>
-        <audio id="recordedPlayer" controls></audio>
+        <audio id="recordedPlayer" controls=""></audio>
         <div class="player-actions">
-          <button class="btn-primary" type="button" id="btnReplayAudio" disabled onclick="toggleReplayAudio()">Riascolta</button>
+          <button class="btn-primary" type="button" id="btnReplayAudio" disabled="" onclick="toggleReplayAudio()">Riascolta</button>
           <a id="downloadAudioLink" download="intervista-podcast.mp3" style="text-decoration:none;">
-            <button class="btn-green" type="button" id="btnDownloadAudio" disabled>Scarica File</button>
+            <button class="btn-green" type="button" id="btnDownloadAudio" disabled="">Scarica File</button>
           </a>
-          <button class="btn-primary" type="button" id="btnPlayerShare" disabled onclick="shareRecordingOrLink()">Condividi</button>
-          <button class="btn-amber" type="button" id="btnEmailAudio" disabled onclick="emailRecordedAudio()">Invia via Email</button>
-          <button class="btn-secondary" type="button" id="btnCoverAudio" disabled onclick="sendAudioToCover()">Usa nella Copertina</button>
-          <button class="btn-red" type="button" id="btnDeleteAudio" disabled onclick="deleteRecording()">Cancella File</button>
+          <button class="btn-primary" type="button" id="btnPlayerShare" disabled="" onclick="shareRecordingOrLink()">Condividi</button>
+          <button class="btn-amber" type="button" id="btnEmailAudio" disabled="" onclick="emailRecordedAudio()">Invia via Email</button>
+          <button class="btn-secondary" type="button" id="btnCoverAudio" disabled="" onclick="sendAudioToCover()">Usa nella Copertina</button>
+          <button class="btn-red" type="button" id="btnDeleteAudio" disabled="" onclick="deleteRecording()">Cancella File</button>
         </div>
-        <div class="notice-amber" id="emailAudioHint"></div>
+        <div class="notice-amber" id="emailAudioHint" style="display: none;"></div>
       </div>
     </div>
   </div>
@@ -864,7 +1194,7 @@
       <div class="canvas-stage">
         <canvas id="coverCanvas" width="800" height="800"></canvas>
         <div style="margin-top:12px; display:flex; gap:10px; align-items:center;">
-          <button class="btn-secondary" id="btnPlayCoverAudio" onclick="toggleCoverAudioPreview()" disabled>Ascolta Anteprima con Onda</button>
+          <button class="btn-secondary" id="btnPlayCoverAudio" onclick="toggleCoverAudioPreview()" disabled="">Ascolta Anteprima con Onda</button>
         </div>
       </div>
     </div>
@@ -881,19 +1211,44 @@
     </div>
   </div>
 </div>
-<div class="code-modal" id="codeModal"><div class="code-modal-card">
-  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><strong>Codice completo HTML di PodCast Studio Live</strong>
-  <div style="display:flex;gap:8px;"><button class="btn-green" type="button" onclick="selectAndCopyModalCode()">📋 Seleziona e Copia</button>
-  <button class="btn-secondary" type="button" onclick="closeCodeModal()">Chiudi</button></div></div>
-  <div style="font-size:.82rem;color:#94a3b8;" id="codeModalHint">Se il tasto copia viene bloccato, clicca nel riquadro e premi Ctrl+A poi Ctrl+C.</div>
-  <textarea id="codeModalTextarea" readonly></textarea>
-</div></div>
+
+<!-- MODAL COPIA CODICE (fallback garantito se il browser blocca gli appunti) -->
+<div class="code-modal" id="codeModal">
+  <div class="code-modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+      <strong>Codice completo HTML di PodCast Studio Live</strong>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-green" type="button" onclick="selectAndCopyModalCode()">📋 Seleziona e Copia</button>
+        <button class="btn-secondary" type="button" onclick="closeCodeModal()">Chiudi</button>
+      </div>
+    </div>
+    <div style="font-size:0.82rem; color:#94a3b8;" id="codeModalHint">
+      Se il tasto copia viene bloccato dal browser, clicca dentro il riquadro qui sotto e premi <strong>Ctrl + A</strong> poi <strong>Ctrl + C</strong>.
+    </div>
+    <textarea id="codeModalTextarea" readonly=""></textarea>
+  </div>
+</div>
 
 <!-- Librerie opzionali caricate in modo non bloccante -->
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js" defer></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer=""></script>
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js" defer=""></script>
 
 <script>
+// ===== NOTIFICHE TOAST (sostituisce alert) =====
+function showToast(msg, type = 'info') {
+  const wrap = document.getElementById('toastWrap');
+  if (!wrap) return;
+  const el = document.createElement('div');
+  el.className = 'toast' + (type === 'warn' ? ' warn' : (type === 'ok' ? ' ok' : ''));
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.25s';
+    setTimeout(() => el.remove(), 260);
+  }, 3200);
+}
+
 // ===== STATO GLOBALE =====
 let audioCtx = null;
 let hostStream = null;
@@ -908,6 +1263,109 @@ let currentConn = null;
 let roomId = 'psl-' + Math.random().toString(36).substring(2, 9);
 let guestName = 'Ospite';
 let isGuestConnected = false;
+let ticker2UserEdited = false;
+const DEFAULT_TICKER_1 = 'IN DIRETTA — CONDUZIONE IN STUDIO';
+const DEFAULT_TICKER_2 = 'INTERVISTA IN DIRETTA — IN ATTESA DELL\'OSPITE';
+
+function speedToSeconds(speedVal) {
+  const s = Math.max(1, Math.min(10, parseInt(speedVal, 10) || 5));
+  return (26 - ((s - 1) * (22 / 9))).toFixed(1) + 's';
+}
+
+function getTickerConfig(num) {
+  return {
+    text: document.getElementById('tickerInput' + num)?.value ?? '',
+    color: document.getElementById('tickerColor' + num)?.value || (num === 1 ? '#38bdf8' : '#34d399'),
+    bg: document.getElementById('tickerBg' + num)?.value || '#020617',
+    speed: parseInt(document.getElementById('tickerSpeed' + num)?.value || '5', 10)
+  };
+}
+
+function applyTickerVisual(boxId, textId, cfg) {
+  const box = document.getElementById(boxId);
+  const txt = document.getElementById(textId);
+  if (box) box.style.background = cfg.bg;
+  if (txt) {
+    txt.textContent = cfg.text;
+    txt.style.color = cfg.color;
+    txt.style.animationDuration = speedToSeconds(cfg.speed);
+    txt.style.display = cfg.text.trim() === '' ? 'none' : 'inline-block';
+  }
+}
+
+function updateTickerText(num, val) {
+  const cfg = getTickerConfig(num);
+  cfg.text = val;
+  applyTickerVisual('tickerBox' + num, 'tickerText' + num, cfg);
+  saveTickers();
+  broadcastTickers();
+}
+
+function updateTickerStyle(num) {
+  const cfg = getTickerConfig(num);
+  const lbl = document.getElementById('tickerSpeedVal' + num);
+  if (lbl) lbl.textContent = cfg.speed + '/10';
+  applyTickerVisual('tickerBox' + num, 'tickerText' + num, cfg);
+  saveTickers();
+  broadcastTickers();
+}
+
+function clearTicker(num) {
+  if (num === 2) ticker2UserEdited = true;
+  const inp = document.getElementById('tickerInput' + num);
+  if (inp) {
+    inp.value = '';
+    inp.focus();
+  }
+  updateTickerText(num, '');
+}
+
+function saveTickers() {
+  try {
+    localStorage.setItem('psl_tickers_v2', JSON.stringify({
+      t1: getTickerConfig(1),
+      t2: getTickerConfig(2)
+    }));
+  } catch (e) {}
+}
+
+function loadSavedTickers() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('psl_tickers_v2'));
+    if (saved) {
+      [1, 2].forEach(num => {
+        const cfg = saved['t' + num];
+        if (!cfg) return;
+        const inp = document.getElementById('tickerInput' + num);
+        const col = document.getElementById('tickerColor' + num);
+        const bg = document.getElementById('tickerBg' + num);
+        const spd = document.getElementById('tickerSpeed' + num);
+        const lbl = document.getElementById('tickerSpeedVal' + num);
+        if (inp && typeof cfg.text === 'string') inp.value = cfg.text;
+        if (col && cfg.color) col.value = cfg.color;
+        if (bg && cfg.bg) bg.value = cfg.bg;
+        if (spd && cfg.speed) spd.value = cfg.speed;
+        if (lbl && cfg.speed) lbl.textContent = cfg.speed + '/10';
+        applyTickerVisual('tickerBox' + num, 'tickerText' + num, getTickerConfig(num));
+      });
+      return;
+    }
+  } catch (e) {}
+  updateTickerStyle(1);
+  updateTickerStyle(2);
+}
+
+function broadcastTickers() {
+  if (currentConn && currentConn.open) {
+    try {
+      currentConn.send({
+        type: 'tickers',
+        t1: getTickerConfig(1),
+        t2: getTickerConfig(2)
+      });
+    } catch (e) {}
+  }
+}
 
 // Registrazione
 let isRecording = false;
@@ -926,6 +1384,13 @@ let lastAudioFileName = '';
 let lastAudioExt = 'mp3';
 let recordedPeaksL = null;
 let recordedPeaksR = null;
+let rawRecordedLeft = null;
+let rawRecordedRight = null;
+let introData = null;
+let outroData = null;
+let bgmData = null;
+let jinglePreviewAudio = new Audio();
+let playingJingleType = null;
 let liveStereoBarsL = new Array(96).fill(0);
 let liveStereoBarsR = new Array(96).fill(0);
 
@@ -952,142 +1417,82 @@ let promoRecorder = null;
 let promoChunks = [];
 let isPromoRecording = false;
 
-// ===== INIZIALIZZAZIONE =====
+// ===== TEMI SFONDO =====
 const BG_THEMES = {
   azzurrino: {
     grad: 'linear-gradient(135deg, #dbeafe 0%, #93c5fd 52%, #bae6fd 100%)',
-    bg: '#0f2240',
-    panel: 'rgba(15, 31, 61, 0.88)',
-    panel2: 'rgba(23, 45, 84, 0.92)',
-    border: '#60a5fa',
-    muted: '#cbd5e1',
-    hex: '#93c5fd'
+    bg: '#0f2240', panel: 'rgba(15, 31, 61, 0.88)', panel2: 'rgba(23, 45, 84, 0.92)',
+    border: '#60a5fa', muted: '#cbd5e1', hex: '#93c5fd'
   },
   celeste: {
     grad: 'linear-gradient(135deg, #e0f2fe 0%, #7dd3fc 52%, #38bdf8 100%)',
-    bg: '#0c2842',
-    panel: 'rgba(12, 36, 62, 0.88)',
-    panel2: 'rgba(18, 52, 86, 0.92)',
-    border: '#38bdf8',
-    muted: '#bae6fd',
-    hex: '#7dd3fc'
+    bg: '#0c2842', panel: 'rgba(12, 36, 62, 0.88)', panel2: 'rgba(18, 52, 86, 0.92)',
+    border: '#38bdf8', muted: '#bae6fd', hex: '#7dd3fc'
   },
   electric: {
     grad: 'linear-gradient(135deg, #0033ff 0%, #0066ff 50%, #0022bb 100%)',
-    bg: '#0a1a4d',
-    panel: 'rgba(8, 18, 56, 0.88)',
-    panel2: 'rgba(16, 36, 98, 0.92)',
-    border: '#3b82f6',
-    muted: '#bfdbfe',
-    hex: '#0044ff'
+    bg: '#0a1a4d', panel: 'rgba(8, 18, 56, 0.88)', panel2: 'rgba(16, 36, 98, 0.92)',
+    border: '#3b82f6', muted: '#bfdbfe', hex: '#0044ff'
   },
   ocean: {
     grad: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 55%, #0369a1 100%)',
-    bg: '#08253a',
-    panel: 'rgba(8, 34, 54, 0.88)',
-    panel2: 'rgba(14, 52, 82, 0.92)',
-    border: '#38bdf8',
-    muted: '#bae6fd',
-    hex: '#0284c7'
+    bg: '#08253a', panel: 'rgba(8, 34, 54, 0.88)', panel2: 'rgba(14, 52, 82, 0.92)',
+    border: '#38bdf8', muted: '#bae6fd', hex: '#0284c7'
   },
   teal: {
     grad: 'linear-gradient(135deg, #115e59 0%, #14b8a6 55%, #0f766e 100%)',
-    bg: '#092e2c',
-    panel: 'rgba(8, 42, 40, 0.88)',
-    panel2: 'rgba(14, 62, 58, 0.92)',
-    border: '#2dd4bf',
-    muted: '#99f6e4',
-    hex: '#14b8a6'
+    bg: '#092e2c', panel: 'rgba(8, 42, 40, 0.88)', panel2: 'rgba(14, 62, 58, 0.92)',
+    border: '#2dd4bf', muted: '#99f6e4', hex: '#14b8a6'
   },
   mint: {
     grad: 'linear-gradient(135deg, #d1fae5 0%, #6ee7b7 52%, #a7f3d0 100%)',
-    bg: '#0b2e26',
-    panel: 'rgba(10, 42, 34, 0.88)',
-    panel2: 'rgba(16, 60, 48, 0.92)',
-    border: '#34d399',
-    muted: '#a7f3d0',
-    hex: '#6ee7b7'
+    bg: '#0b2e26', panel: 'rgba(10, 42, 34, 0.88)', panel2: 'rgba(16, 60, 48, 0.92)',
+    border: '#34d399', muted: '#a7f3d0', hex: '#6ee7b7'
   },
   emerald: {
     grad: 'linear-gradient(135deg, #022c22 0%, #059669 55%, #064e3b 100%)',
-    bg: '#052b22',
-    panel: 'rgba(4, 34, 28, 0.88)',
-    panel2: 'rgba(6, 56, 45, 0.92)',
-    border: '#10b981',
-    muted: '#a7f3d0',
-    hex: '#059669'
+    bg: '#052b22', panel: 'rgba(4, 34, 28, 0.88)', panel2: 'rgba(6, 56, 45, 0.92)',
+    border: '#10b981', muted: '#a7f3d0', hex: '#059669'
   },
   lavender: {
     grad: 'linear-gradient(135deg, #ede9fe 0%, #c4b5fd 52%, #ddd6fe 100%)',
-    bg: '#1e163d',
-    panel: 'rgba(28, 20, 58, 0.88)',
-    panel2: 'rgba(42, 30, 84, 0.92)',
-    border: '#a78bfa',
-    muted: '#ddd6fe',
-    hex: '#c4b5fd'
+    bg: '#1e163d', panel: 'rgba(28, 20, 58, 0.88)', panel2: 'rgba(42, 30, 84, 0.92)',
+    border: '#a78bfa', muted: '#ddd6fe', hex: '#c4b5fd'
   },
   purple: {
     grad: 'linear-gradient(135deg, #2e1065 0%, #7c3aed 55%, #3b0764 100%)',
-    bg: '#1d0d40',
-    panel: 'rgba(26, 12, 54, 0.88)',
-    panel2: 'rgba(44, 20, 88, 0.92)',
-    border: '#a78bfa',
-    muted: '#ddd6fe',
-    hex: '#7c3aed'
+    bg: '#1d0d40', panel: 'rgba(26, 12, 54, 0.88)', panel2: 'rgba(44, 20, 88, 0.92)',
+    border: '#a78bfa', muted: '#ddd6fe', hex: '#7c3aed'
   },
   rose: {
     grad: 'linear-gradient(135deg, #fce7f3 0%, #f9a8d4 52%, #fbcfe8 100%)',
-    bg: '#381326',
-    panel: 'rgba(52, 16, 36, 0.88)',
-    panel2: 'rgba(76, 24, 52, 0.92)',
-    border: '#f472b6',
-    muted: '#fbcfe8',
-    hex: '#f9a8d4'
+    bg: '#381326', panel: 'rgba(52, 16, 36, 0.88)', panel2: 'rgba(76, 24, 52, 0.92)',
+    border: '#f472b6', muted: '#fbcfe8', hex: '#f9a8d4'
   },
   red: {
     grad: 'linear-gradient(135deg, #450a0a 0%, #dc2626 55%, #7f1d1d 100%)',
-    bg: '#360b0f',
-    panel: 'rgba(42, 10, 14, 0.88)',
-    panel2: 'rgba(72, 16, 22, 0.92)',
-    border: '#f87171',
-    muted: '#fecaca',
-    hex: '#dc2626'
+    bg: '#360b0f', panel: 'rgba(42, 10, 14, 0.88)', panel2: 'rgba(72, 16, 22, 0.92)',
+    border: '#f87171', muted: '#fecaca', hex: '#dc2626'
   },
   amber: {
     grad: 'linear-gradient(135deg, #431407 0%, #ea580c 55%, #7c2d12 100%)',
-    bg: '#361307',
-    panel: 'rgba(44, 16, 8, 0.88)',
-    panel2: 'rgba(72, 26, 12, 0.92)',
-    border: '#fb923c',
-    muted: '#fed7aa',
-    hex: '#ea580c'
+    bg: '#361307', panel: 'rgba(44, 16, 8, 0.88)', panel2: 'rgba(72, 26, 12, 0.92)',
+    border: '#fb923c', muted: '#fed7aa', hex: '#ea580c'
   },
   sand: {
     grad: 'linear-gradient(135deg, #fef3c7 0%, #fcd34d 52%, #fde68a 100%)',
-    bg: '#33240a',
-    panel: 'rgba(46, 32, 10, 0.88)',
-    panel2: 'rgba(68, 48, 16, 0.92)',
-    border: '#fbbf24',
-    muted: '#fde68a',
-    hex: '#fcd34d'
+    bg: '#33240a', panel: 'rgba(46, 32, 10, 0.88)', panel2: 'rgba(68, 48, 16, 0.92)',
+    border: '#fbbf24', muted: '#fde68a', hex: '#fcd34d'
   },
   night: {
     grad: 'linear-gradient(135deg, #070b14 0%, #111a2e 55%, #090e1a 100%)',
-    bg: '#0b101b',
-    panel: 'rgba(19, 27, 46, 0.94)',
-    panel2: 'rgba(26, 36, 61, 0.95)',
-    border: '#273554',
-    muted: '#94a3b8',
-    hex: '#0b101b'
+    bg: '#0b101b', panel: 'rgba(19, 27, 46, 0.94)', panel2: 'rgba(26, 36, 61, 0.95)',
+    border: '#273554', muted: '#94a3b8', hex: '#0b101b'
   },
   graphite: {
     grad: 'linear-gradient(135deg, #030712 0%, #374151 55%, #111827 100%)',
-    bg: '#141b26',
-    panel: 'rgba(17, 24, 39, 0.92)',
-    panel2: 'rgba(31, 41, 55, 0.94)',
-    border: '#6b7280',
-    muted: '#d1d5db',
-    hex: '#374151'
+    bg: '#141b26', panel: 'rgba(17, 24, 39, 0.92)', panel2: 'rgba(31, 41, 55, 0.94)',
+    border: '#6b7280', muted: '#d1d5db', hex: '#374151'
   }
 };
 
@@ -1147,18 +1552,7 @@ function loadSavedBgTheme() {
   setBgTheme('azzurrino', false);
 }
 
-const DEFAULT_TICKER_1='IN DIRETTA — CONDUZIONE IN STUDIO';
-const DEFAULT_TICKER_2="INTERVISTA IN DIRETTA — IN ATTESA DELL'OSPITE";
-let ticker2UserEdited=false;
-function speedToSeconds(v){const s=Math.max(1,Math.min(10,parseInt(v,10)||5));return (26-((s-1)*(22/9))).toFixed(1)+'s';}
-function getTickerConfig(n){return{text:document.getElementById('tickerInput'+n)?.value??'',color:document.getElementById('tickerColor'+n)?.value||(n===1?'#38bdf8':'#34d399'),bg:document.getElementById('tickerBg'+n)?.value||'#020617',speed:parseInt(document.getElementById('tickerSpeed'+n)?.value||'5',10)};}
-function applyTickerVisual(boxId,textId,cfg){const box=document.getElementById(boxId),txt=document.getElementById(textId);if(box)box.style.background=cfg.bg;if(txt){txt.textContent=cfg.text;txt.style.color=cfg.color;txt.style.animationDuration=speedToSeconds(cfg.speed);txt.style.display=cfg.text.trim()===''?'none':'inline-block';}}
-function updateTickerText(n,val){const c=getTickerConfig(n);c.text=val;applyTickerVisual('tickerBox'+n,'tickerText'+n,c);saveTickers();broadcastTickers();}
-function updateTickerStyle(n){const c=getTickerConfig(n),l=document.getElementById('tickerSpeedVal'+n);if(l)l.textContent=c.speed+'/10';applyTickerVisual('tickerBox'+n,'tickerText'+n,c);saveTickers();broadcastTickers();}
-function clearTicker(n){if(n===2)ticker2UserEdited=true;const i=document.getElementById('tickerInput'+n);if(i){i.value='';i.focus();}updateTickerText(n,'');}
-function saveTickers(){try{localStorage.setItem('psl_tickers_v2',JSON.stringify({t1:getTickerConfig(1),t2:getTickerConfig(2)}));}catch(e){}}
-function loadSavedTickers(){try{const s=JSON.parse(localStorage.getItem('psl_tickers_v2'));if(s){[1,2].forEach(n=>{const c=s['t'+n];if(!c)return;const i=document.getElementById('tickerInput'+n),col=document.getElementById('tickerColor'+n),bg=document.getElementById('tickerBg'+n),sp=document.getElementById('tickerSpeed'+n),l=document.getElementById('tickerSpeedVal'+n);if(i&&typeof c.text==='string')i.value=c.text;if(col&&c.color)col.value=c.color;if(bg&&c.bg)bg.value=c.bg;if(sp&&c.speed)sp.value=c.speed;if(l&&c.speed)l.textContent=c.speed+'/10';applyTickerVisual('tickerBox'+n,'tickerText'+n,getTickerConfig(n));});return;}}catch(e){}updateTickerStyle(1);updateTickerStyle(2);}
-function broadcastTickers(){if(currentConn&&currentConn.open){try{currentConn.send({type:'tickers',t1:getTickerConfig(1),t2:getTickerConfig(2)});}catch(e){}}}
+// ===== AVVIO =====
 window.addEventListener('DOMContentLoaded', () => {
   loadSavedBgTheme();
   loadSavedPalette();
@@ -1180,15 +1574,9 @@ window.addEventListener('DOMContentLoaded', () => {
     drawCover();
 
     const rp = document.getElementById('recordedPlayer');
-    rp.addEventListener('play', () => {
-      document.getElementById('btnReplayAudio').textContent = 'Pausa';
-    });
-    rp.addEventListener('pause', () => {
-      document.getElementById('btnReplayAudio').textContent = 'Riascolta';
-    });
-    rp.addEventListener('ended', () => {
-      document.getElementById('btnReplayAudio').textContent = 'Riascolta';
-    });
+    rp.addEventListener('play', () => { document.getElementById('btnReplayAudio').textContent = 'Pausa'; });
+    rp.addEventListener('pause', () => { document.getElementById('btnReplayAudio').textContent = 'Riascolta'; });
+    rp.addEventListener('ended', () => { document.getElementById('btnReplayAudio').textContent = 'Riascolta'; });
     const wc = document.getElementById('waveCanvas');
     if (wc) {
       wc.addEventListener('click', (e) => {
@@ -1276,13 +1664,19 @@ function onGuestEntered(name) {
   document.getElementById('btnDisconnectGuest').style.display = 'inline-flex';
 
   document.getElementById('guestCard').classList.add('guest-active');
-  document.getElementById('guestCardTitle').textContent = 'Canale 2 — ' + guestName;
+  if (!ticker2UserEdited) {
+    const autoTxt = 'IN DIRETTA CON: ' + guestName;
+    const inp2 = document.getElementById('tickerInput2');
+    if (inp2) inp2.value = autoTxt;
+    updateTickerText(2, autoTxt);
+  } else {
+    broadcastTickers();
+  }
   const badge = document.getElementById('guestCardBadge');
   badge.textContent = 'CONNESSO';
   badge.classList.add('live');
   document.getElementById('guestCardInfo').textContent = 'Segnale audio ospite collegato alle ' + ora + '.';
 
-  if(!ticker2UserEdited){const ti=document.getElementById('tickerInput2');if(ti)ti.value='INTERVISTA IN DIRETTA — '+guestName.toUpperCase();updateTickerText(2,ti?ti.value:'');}else broadcastTickers();
   document.getElementById('entryModalText').textContent = guestName + ' è entrato nella stanza alle ' + ora + '.';
   document.getElementById('entryModal').classList.add('show');
 }
@@ -1302,13 +1696,16 @@ function onGuestLeft() {
   document.getElementById('btnDisconnectGuest').style.display = 'none';
 
   document.getElementById('guestCard').classList.remove('guest-active');
-  document.getElementById('guestCardTitle').textContent = 'Canale 2 — Ospite';
+  if (!ticker2UserEdited) {
+    const inp2 = document.getElementById('tickerInput2');
+    if (inp2) inp2.value = DEFAULT_TICKER_2;
+    updateTickerText(2, DEFAULT_TICKER_2);
+  }
   const badge = document.getElementById('guestCardBadge');
   badge.textContent = 'Disconnesso';
   badge.classList.remove('live');
   document.getElementById('guestCardInfo').textContent = 'In attesa di un nuovo collegamento.';
   document.getElementById('guestVu').style.width = '0%';
-  if(!ticker2UserEdited){const ti=document.getElementById('tickerInput2');if(ti)ti.value=DEFAULT_TICKER_2;updateTickerText(2,DEFAULT_TICKER_2);}
 }
 
 function simulateGuestEntry() {
@@ -1334,12 +1731,12 @@ function setupHostLink() {
 function copyInviteLink() {
   const inp = document.getElementById('inviteLinkInput');
   inp.select();
-  navigator.clipboard.writeText(inp.value).then(() => {
-    alert('Link copiato! Ora puoi incollarlo su WhatsApp o via email.');
-  }).catch(() => {
+  try {
     document.execCommand('copy');
-    alert('Link copiato!');
-  });
+    showToast('Link copiato! Ora puoi incollarlo su WhatsApp o via email.', 'ok');
+  } catch (e) {
+    showToast('Seleziona il link nel riquadro e premi Ctrl+C.', 'warn');
+  }
 }
 
 function shareWhatsApp() {
@@ -1383,12 +1780,13 @@ function initHostPeer() {
     });
     peer.on('connection', (conn) => {
       currentConn = conn;
+      conn.on('open', () => broadcastTickers());
       conn.on('data', (data) => {
         if (data && data.type === 'hello') {
           guestName = data.name || 'Ospite';
+          broadcastTickers();
         }
       });
-      conn.on('open', broadcastTickers);
       conn.on('close', onGuestLeft);
     });
     peer.on('call', async (call) => {
@@ -1404,9 +1802,7 @@ function initHostPeer() {
       call.on('close', onGuestLeft);
       call.on('error', onGuestLeft);
     });
-    peer.on('error', () => {
-      badge.textContent = 'Rete non disponibile';
-    });
+    peer.on('error', () => { badge.textContent = 'Rete non disponibile'; });
   } catch (e) {
     badge.textContent = 'Errore Rete';
   }
@@ -1434,8 +1830,9 @@ async function initHostMic() {
     document.getElementById('btnStartMic').textContent = 'Microfono Attivo';
     document.getElementById('btnStartMic').disabled = true;
     updateVolumes();
+    showToast('Microfono regia attivato!', 'ok');
   } catch (err) {
-    alert('Impossibile accedere al microfono. Controlla i permessi del browser.');
+    showToast('Impossibile accedere al microfono. Controlla i permessi del browser.', 'warn');
   }
 }
 
@@ -1514,7 +1911,12 @@ async function joinAsGuest() {
     gPeer.on('open', () => {
       const conn = gPeer.connect(window.targetRoomId);
       conn.on('open', () => conn.send({ type: 'hello', name }));
-      conn.on('data', (data) => { if(data&&data.type==='tickers'){ if(data.t1)applyTickerVisual('remoteTickerBox1','remoteTickerText1',typeof data.t1==='string'?{text:data.t1,color:'#38bdf8',bg:'#020617',speed:5}:data.t1); if(data.t2)applyTickerVisual('remoteTickerBox2','remoteTickerText2',typeof data.t2==='string'?{text:data.t2,color:'#34d399',bg:'#020617',speed:5}:data.t2);} });
+      conn.on('data', (data) => {
+        if (data && data.type === 'tickers') {
+          if (data.t1) applyTickerVisual('remoteTickerBox1', 'remoteTickerText1', typeof data.t1 === 'string' ? { text: data.t1, color: '#38bdf8', bg: '#020617', speed: 5 } : data.t1);
+          if (data.t2) applyTickerVisual('remoteTickerBox2', 'remoteTickerText2', typeof data.t2 === 'string' ? { text: data.t2, color: '#34d399', bg: '#020617', speed: 5 } : data.t2);
+        }
+      });
       const call = gPeer.call(window.targetRoomId, stream);
       call.on('stream', (hostAudio) => {
         const el = document.getElementById('guestRemoteAudio');
@@ -1547,6 +1949,8 @@ async function startRecording() {
 
   leftChannelData = [];
   rightChannelData = [];
+  rawRecordedLeft = null;
+  rawRecordedRight = null;
   recordedPeaksL = null;
   recordedPeaksR = null;
   liveStereoBarsL = new Array(96).fill(0);
@@ -1653,19 +2057,438 @@ function stopRecording() {
   rb.textContent = 'Pronto';
   rb.classList.remove('rec', 'paused');
 
+  rawRecordedLeft = mergeBuffers(leftChannelData);
+  rawRecordedRight = mergeBuffers(rightChannelData);
+  rebuildFinalAudio();
+}
+
+function formatDurationShort(sec) {
+  const s = Math.max(0, Math.round(sec || 0));
+  const m = String(Math.floor(s / 60)).padStart(2, '0');
+  const r = String(s % 60).padStart(2, '0');
+  return m + ':' + r;
+}
+
+function stopJinglePreview() {
+  jinglePreviewAudio.pause();
+  jinglePreviewAudio.currentTime = 0;
+  jinglePreviewAudio.volume = 1;
+  if (playingJingleType) {
+    const btnId = playingJingleType === 'intro'
+      ? 'btnPreviewIntro'
+      : (playingJingleType === 'outro' ? 'btnPreviewOutro' : 'btnPreviewBgm');
+    const btn = document.getElementById(btnId);
+    if (btn) btn.textContent = '▶ Prova';
+    playingJingleType = null;
+  }
+}
+
+jinglePreviewAudio.addEventListener('ended', stopJinglePreview);
+
+async function loadJingle(type, event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const cap = type === 'intro' ? 'Intro' : 'Outro';
+  const badge = document.getElementById('jingleBadge' + cap);
+  const nameEl = document.getElementById('jingleName' + cap);
+  const box = document.getElementById('jingleBox' + cap);
+
+  if (badge) badge.textContent = 'Caricamento...';
+  try {
+    const ctx = ensureAudioCtx();
+    const arrayBuf = await file.arrayBuffer();
+    const audioBuf = await ctx.decodeAudioData(arrayBuf.slice(0));
+    const chL = new Float32Array(audioBuf.getChannelData(0));
+    const chR = audioBuf.numberOfChannels > 1
+      ? new Float32Array(audioBuf.getChannelData(1))
+      : new Float32Array(chL);
+
+    const prev = type === 'intro' ? introData : outroData;
+    if (prev && prev.url) URL.revokeObjectURL(prev.url);
+
+    const dataObj = {
+      left: chL,
+      right: chR,
+      name: file.name,
+      duration: audioBuf.duration,
+      url: URL.createObjectURL(file)
+    };
+    if (type === 'intro') introData = dataObj; else outroData = dataObj;
+
+    if (box) box.classList.add('loaded');
+    if (badge) {
+      badge.textContent = 'Pronta • ' + formatDurationShort(audioBuf.duration);
+      badge.classList.add('live');
+    }
+    if (nameEl) nameEl.textContent = file.name;
+    document.getElementById('btnPreview' + cap).disabled = false;
+    document.getElementById('btnRemove' + cap).disabled = false;
+
+    if (rawRecordedLeft && rawRecordedRight && !isRecording) {
+      rebuildFinalAudio();
+    }
+  } catch (err) {
+    if (badge) badge.textContent = 'Errore';
+    showToast('Impossibile leggere il file audio. Usa MP3, WAV, OGG o M4A.', 'warn');
+  }
+}
+
+function togglePreviewJingle(type) {
+  const dataObj = type === 'intro' ? introData : outroData;
+  if (!dataObj) return;
+  const cap = type === 'intro' ? 'Intro' : 'Outro';
+  const btn = document.getElementById('btnPreview' + cap);
+  if (playingJingleType === type && !jinglePreviewAudio.paused) {
+    stopJinglePreview();
+    return;
+  }
+  stopJinglePreview();
+  playingJingleType = type;
+  jinglePreviewAudio.src = dataObj.url;
+  jinglePreviewAudio.play().catch(() => {});
+  if (btn) btn.textContent = '■ Ferma';
+}
+
+function removeJingle(type) {
+  if (playingJingleType === type) stopJinglePreview();
+  const cap = type === 'intro' ? 'Intro' : 'Outro';
+  const prev = type === 'intro' ? introData : outroData;
+  if (prev && prev.url) URL.revokeObjectURL(prev.url);
+  if (type === 'intro') introData = null; else outroData = null;
+
+  const box = document.getElementById('jingleBox' + cap);
+  const badge = document.getElementById('jingleBadge' + cap);
+  const nameEl = document.getElementById('jingleName' + cap);
+  const inp = document.getElementById(type + 'FileInput');
+  if (box) box.classList.remove('loaded');
+  if (badge) { badge.textContent = 'Nessuna'; badge.classList.remove('live'); }
+  if (nameEl) nameEl.textContent = 'Nessun file caricato (MP3, WAV, OGG, M4A)';
+  if (inp) inp.value = '';
+  document.getElementById('btnPreview' + cap).disabled = true;
+  document.getElementById('btnRemove' + cap).disabled = true;
+
+  if (rawRecordedLeft && rawRecordedRight && !isRecording) {
+    rebuildFinalAudio();
+  }
+}
+
+async function loadBgm(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const badge = document.getElementById('bgmBadge');
+  const nameEl = document.getElementById('bgmName');
+  const box = document.getElementById('bgmBox');
+  const infoEl = document.getElementById('bgmAdaptInfo');
+
+  if (badge) badge.textContent = 'Caricamento...';
+  try {
+    const ctx = ensureAudioCtx();
+    const arrayBuf = await file.arrayBuffer();
+    const audioBuf = await ctx.decodeAudioData(arrayBuf.slice(0));
+    const chL = new Float32Array(audioBuf.getChannelData(0));
+    const chR = audioBuf.numberOfChannels > 1
+      ? new Float32Array(audioBuf.getChannelData(1))
+      : new Float32Array(chL);
+
+    if (bgmData && bgmData.url) URL.revokeObjectURL(bgmData.url);
+    bgmData = {
+      left: chL,
+      right: chR,
+      name: file.name,
+      duration: audioBuf.duration,
+      url: URL.createObjectURL(file)
+    };
+
+    if (box) box.classList.add('loaded');
+    if (badge) {
+      badge.textContent = 'Pronta • ' + formatDurationShort(audioBuf.duration);
+      badge.classList.add('live');
+    }
+    if (nameEl) nameEl.textContent = file.name;
+    if (infoEl) {
+      infoEl.textContent = 'Durata originale musica: ' + formatDurationShort(audioBuf.duration) + ' — Verrà adattata ai minuti e secondi esatti della sola intervista (sigle escluse).';
+    }
+    document.getElementById('btnPreviewBgm').disabled = false;
+    document.getElementById('btnRemoveBgm').disabled = false;
+
+    if (rawRecordedLeft && rawRecordedRight && !isRecording) {
+      rebuildFinalAudio();
+    }
+  } catch (err) {
+    if (badge) badge.textContent = 'Errore';
+    showToast('Impossibile leggere il file musicale. Usa MP3, WAV, OGG o M4A.', 'warn');
+  }
+}
+
+function togglePreviewBgm() {
+  if (!bgmData) return;
+  const btn = document.getElementById('btnPreviewBgm');
+  if (playingJingleType === 'bgm' && !jinglePreviewAudio.paused) {
+    stopJinglePreview();
+    return;
+  }
+  stopJinglePreview();
+  playingJingleType = 'bgm';
+  jinglePreviewAudio.src = bgmData.url;
+  const pct = parseInt(document.getElementById('bgmVolume')?.value || '25', 10);
+  jinglePreviewAudio.volume = Math.max(0, Math.min(1, pct / 100));
+  jinglePreviewAudio.play().catch(() => {});
+  if (btn) btn.textContent = '■ Ferma';
+}
+
+function removeBgm() {
+  if (playingJingleType === 'bgm') stopJinglePreview();
+  if (bgmData && bgmData.url) URL.revokeObjectURL(bgmData.url);
+  bgmData = null;
+
+  const box = document.getElementById('bgmBox');
+  const badge = document.getElementById('bgmBadge');
+  const nameEl = document.getElementById('bgmName');
+  const infoEl = document.getElementById('bgmAdaptInfo');
+  const inp = document.getElementById('bgmFileInput');
+  if (box) box.classList.remove('loaded');
+  if (badge) { badge.textContent = 'Nessuna'; badge.classList.remove('live'); }
+  if (nameEl) nameEl.textContent = 'Nessun file caricato (MP3, WAV, OGG, M4A)';
+  if (infoEl) infoEl.textContent = 'La musica parte dopo la sigla iniziale (o dopo l\'evanescenza iniziale se non c\'è sigla) e termina prima dell\'evanescenza finale, adattata ai minuti e secondi esatti della sola finestra utile.';
+  if (inp) inp.value = '';
+  document.getElementById('btnPreviewBgm').disabled = true;
+  document.getElementById('btnRemoveBgm').disabled = true;
+
+  if (rawRecordedLeft && rawRecordedRight && !isRecording) {
+    rebuildFinalAudio();
+  }
+}
+
+function onBgmVolumeInput(val) {
+  const pct = Math.max(0, Math.min(150, parseInt(val, 10) || 0));
+  const lbl = document.getElementById('bgmVolumeVal');
+  if (lbl) lbl.textContent = pct + '%';
+  if (playingJingleType === 'bgm' && !jinglePreviewAudio.paused) {
+    jinglePreviewAudio.volume = Math.max(0, Math.min(1, pct / 100));
+  }
+}
+
+function nudgeBgmVolume(delta) {
+  const slider = document.getElementById('bgmVolume');
+  if (!slider) return;
+  const next = Math.max(0, Math.min(150, (parseInt(slider.value, 10) || 0) + delta));
+  slider.value = next;
+  onBgmVolumeInput(next);
+  onMixSettingsChanged();
+}
+
+function onSpeechVolumeInput(val) {
+  const pct = Math.max(50, Math.min(200, parseInt(val, 10) || 100));
+  const lbl = document.getElementById('speechVolumeVal');
+  if (lbl) lbl.textContent = pct + '%';
+}
+
+function nudgeSpeechVolume(delta) {
+  const slider = document.getElementById('speechVolume');
+  if (!slider) return;
+  const next = Math.max(50, Math.min(200, (parseInt(slider.value, 10) || 100) + delta));
+  slider.value = next;
+  onSpeechVolumeInput(next);
+  onMixSettingsChanged();
+}
+
+function onBgmFadeInput(dir, val) {
+  const sec = Math.max(0, Math.min(10, parseFloat(val) || 0));
+  const lbl = document.getElementById(dir === 'in' ? 'bgmFadeInVal' : 'bgmFadeOutVal');
+  if (lbl) lbl.textContent = sec.toFixed(1) + 's';
+}
+
+function onDuckToggle() {
+  const checked = !!document.getElementById('bgmDuckCheck')?.checked;
+  const params = document.getElementById('bgmDuckParams');
+  if (params) params.classList.toggle('disabled', !checked);
+  onMixSettingsChanged();
+}
+
+function onDuckLevelInput(val) {
+  const pct = Math.max(0, Math.min(80, parseInt(val, 10) || 0));
+  const lbl = document.getElementById('bgmDuckLevelVal');
+  if (lbl) lbl.textContent = pct + '%';
+}
+
+function onMixSettingsChanged() {
+  if (rawRecordedLeft && rawRecordedRight && !isRecording) {
+    rebuildFinalAudio();
+  }
+}
+
+function computeDuckEnvelope(intL, intR, sr, duckFloor, sensitivity) {
+  const N = intL.length;
+  const blockSize = Math.max(1, Math.floor(sr * 0.02)); // blocchi da 20ms
+  const numBlocks = Math.ceil(N / blockSize);
+  const blockGain = new Float32Array(numBlocks);
+
+  // Soglia RMS in base alla sensibilità voce
+  const threshold = sensitivity === 'high' ? 0.014 : (sensitivity === 'low' ? 0.055 : 0.03);
+  const holdBlocks = 15; // 300ms hold tra le parole (15 * 20ms)
+  const attackCoeff = 0.45;  // attacco rapido (~60ms)
+  const releaseCoeff = 0.08; // rilascio dolce (~450ms)
+
+  let holdCounter = 0;
+  let currentGain = 1.0;
+
+  for (let b = 0; b < numBlocks; b++) {
+    const start = b * blockSize;
+    const end = Math.min(N, start + blockSize);
+    let sumSq = 0;
+    const len = end - start;
+    for (let i = start; i < end; i++) {
+      const mono = 0.5 * (intL[i] + intR[i]);
+      sumSq += mono * mono;
+    }
+    const rms = Math.sqrt(sumSq / Math.max(1, len));
+    if (rms >= threshold) {
+      holdCounter = holdBlocks;
+    } else if (holdCounter > 0) {
+      holdCounter--;
+    }
+
+    const targetGain = holdCounter > 0 ? duckFloor : 1.0;
+    const coeff = targetGain < currentGain ? attackCoeff : releaseCoeff;
+    currentGain += (targetGain - currentGain) * coeff;
+    blockGain[b] = currentGain;
+  }
+
+  return { blockGain, blockSize };
+}
+
+function mixInterviewWithBgm(intL, intR) {
+  const N = intL.length;
+  const speechVol = Math.max(0.5, Math.min(2.0, (parseInt(document.getElementById('speechVolume')?.value || '100', 10)) / 100));
+
+  if (!bgmData || !bgmData.left || bgmData.left.length === 0) {
+    if (speechVol === 1) return { left: intL, right: intR };
+    const outL = new Float32Array(N);
+    const outR = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const sL = intL[i] * speechVol;
+      const sR = intR[i] * speechVol;
+      outL[i] = sL > 1 ? 1 : (sL < -1 ? -1 : sL);
+      outR[i] = sR > 1 ? 1 : (sR < -1 ? -1 : sR);
+    }
+    return { left: outL, right: outR };
+  }
+
+  const vol = Math.max(0, Math.min(1.5, (parseInt(document.getElementById('bgmVolume')?.value || '25', 10)) / 100));
+  const fadeInSec = Math.max(0, Math.min(10, parseFloat(document.getElementById('bgmFadeIn')?.value || '1.5') || 0));
+  const fadeOutSec = Math.max(0, Math.min(10, parseFloat(document.getElementById('bgmFadeOut')?.value || '2.0') || 0));
+  const loop = !!document.getElementById('bgmLoopCheck')?.checked;
+  const duckEnabled = !!document.getElementById('bgmDuckCheck')?.checked;
+  const duckLevelPct = Math.max(0, Math.min(80, parseInt(document.getElementById('bgmDuckLevel')?.value || '25', 10)));
+  const duckFloor = duckLevelPct / 100;
+  const duckSens = document.getElementById('bgmDuckSens')?.value || 'medium';
+
+  const bgmL = bgmData.left;
+  const bgmR = bgmData.right;
+  const bgmLen = bgmL.length;
+
+  // Regola esatta di posizionamento:
+  // - Se c'è sigla iniziale: parte subito dopo la sigla (offset 0 dell'intervista)
+  // - Se NON c'è sigla iniziale: parte subito dopo l'evanescenza iniziale (offset = fadeInSamples)
+  // - Termina sempre esattamente prima dell'evanescenza finale (musicEnd = N - fadeOutSamples)
+  const fadeInSamples = Math.floor(recSampleRate * fadeInSec);
+  const fadeOutSamples = Math.floor(recSampleRate * fadeOutSec);
+  const musicStart = introData ? 0 : Math.min(N, fadeInSamples);
+  const musicEnd = Math.max(musicStart, N - fadeOutSamples);
+  const usableLen = Math.max(0, musicEnd - musicStart);
+  const activeMusicLen = loop ? usableLen : Math.min(usableLen, bgmLen);
+
+  // Micro-rampa morbida anti-click di 0.35s ai bordi della finestra utile
+  const microFade = Math.min(Math.floor(recSampleRate * 0.35), Math.floor(activeMusicLen * 0.2));
+
+  // Auto-ducking RMS a blocchi da 20ms sul parlato
+  const duckData = duckEnabled ? computeDuckEnvelope(intL, intR, recSampleRate, duckFloor, duckSens) : null;
+
+  const outL = new Float32Array(N);
+  const outR = new Float32Array(N);
+
+  for (let i = 0; i < N; i++) {
+    let mL = 0, mR = 0;
+    if (i >= musicStart && i < musicStart + activeMusicLen) {
+      const rel = i - musicStart;
+      const idx = loop ? (rel % bgmLen) : rel;
+
+      let env = 1.0;
+      if (microFade > 0 && rel < microFade) {
+        env *= (rel / microFade);
+      }
+      if (microFade > 0 && rel >= activeMusicLen - microFade) {
+        env *= Math.max(0, (activeMusicLen - rel) / microFade);
+      }
+
+      if (duckData) {
+        const bPos = i / duckData.blockSize;
+        const b0 = Math.min(duckData.blockGain.length - 1, Math.floor(bPos));
+        const b1 = Math.min(duckData.blockGain.length - 1, b0 + 1);
+        const frac = bPos - b0;
+        const dGain = duckData.blockGain[b0] + (duckData.blockGain[b1] - duckData.blockGain[b0]) * frac;
+        env *= dGain;
+      }
+
+      mL = bgmL[idx] * vol * env;
+      mR = bgmR[idx] * vol * env;
+    }
+
+    const sL = (intL[i] * speechVol) + mL;
+    const sR = (intR[i] * speechVol) + mR;
+    outL[i] = sL > 1 ? 1 : (sL < -1 ? -1 : sL);
+    outR[i] = sR > 1 ? 1 : (sR < -1 ? -1 : sR);
+  }
+
+  // Aggiorna badge e riga informativa con la durata esatta della finestra utile
+  const usableSec = activeMusicLen / recSampleRate;
+  const usableStr = formatDurationShort(usableSec);
+  const origStr = formatDurationShort(bgmData.duration);
+  const startLabel = introData ? 'dopo sigla iniziale' : ('dopo ' + fadeInSec.toFixed(1) + 's');
+  const duckTxt = duckEnabled ? (' • Auto-Ducking ' + duckLevelPct + '%') : '';
+  const badge = document.getElementById('bgmBadge');
+  const infoEl = document.getElementById('bgmAdaptInfo');
+  if (badge) {
+    badge.textContent = 'Adattata • ' + usableStr;
+    badge.classList.add('live');
+  }
+  if (infoEl) {
+    const actionTxt = bgmLen > usableLen
+      ? ('tagliata esattamente a ' + usableStr)
+      : ((bgmLen < usableLen && loop) ? ('ripetuta e adattata a ' + usableStr) : ('applicata per ' + usableStr));
+    infoEl.textContent = 'Musica ' + origStr + ' → ' + actionTxt + ' (' + startLabel + ', stop ' + fadeOutSec.toFixed(1) + 's prima della fine) • Musica ' + Math.round(vol * 100) + '% / Parlato ' + Math.round(speechVol * 100) + '%' + duckTxt;
+  }
+  return { left: outL, right: outR };
+}
+
+function rebuildFinalAudio() {
+  if (!rawRecordedLeft || !rawRecordedRight) return;
   const statusEl = document.getElementById('encodingStatus');
   statusEl.style.display = 'block';
-  statusEl.textContent = 'Elaborazione file audio in corso...';
+  const partsDesc = [];
+  if (introData) partsDesc.push('Sigla Iniziale');
+  partsDesc.push(bgmData ? 'Intervista + Musica' : 'Intervista');
+  if (outroData) partsDesc.push('Sigla Finale');
+  statusEl.textContent = 'Elaborazione audio (' + partsDesc.join(' + ') + ') in corso...';
 
   setTimeout(() => {
-    const left = mergeBuffers(leftChannelData);
-    const right = mergeBuffers(rightChannelData);
+    const mixedInterview = mixInterviewWithBgm(rawRecordedLeft, rawRecordedRight);
+    const chunksL = [];
+    const chunksR = [];
+    if (introData) { chunksL.push(introData.left); chunksR.push(introData.right); }
+    chunksL.push(mixedInterview.left);
+    chunksR.push(mixedInterview.right);
+    if (outroData) { chunksL.push(outroData.left); chunksR.push(outroData.right); }
+
+    const finalLeft = mergeBuffers(chunksL);
+    const finalRight = mergeBuffers(chunksR);
+
     let blob;
     if (typeof lamejs !== 'undefined') {
-      blob = encodeMP3(left, right, recSampleRate);
+      blob = encodeMP3(finalLeft, finalRight, recSampleRate);
       lastAudioExt = 'mp3';
     } else {
-      blob = encodeWAV(left, right, recSampleRate);
+      blob = encodeWAV(finalLeft, finalRight, recSampleRate);
       lastAudioExt = 'wav';
     }
     if (lastAudioBlobUrl) URL.revokeObjectURL(lastAudioBlobUrl);
@@ -1677,8 +2500,8 @@ function stopRecording() {
     const sizeKB = Math.max(1, Math.round(blob.size / 1024));
     const sizeLabel = sizeKB > 1024 ? (sizeKB / 1024).toFixed(2) + ' MB' : sizeKB + ' KB';
 
-    recordedPeaksL = computePeaks(left, 140);
-    recordedPeaksR = computePeaks(right, 140);
+    recordedPeaksL = computePeaks(finalLeft, 140);
+    recordedPeaksR = computePeaks(finalRight, 140);
 
     document.getElementById('recordedFileName').textContent = lastAudioFileName;
     const sizeBadge = document.getElementById('recordedFileSize');
@@ -1698,7 +2521,8 @@ function stopRecording() {
     const tsEl = document.getElementById('trackStage');
     tsEl.classList.remove('recording', 'paused');
     tsEl.classList.add('active-track');
-    document.getElementById('trackStageLabel').textContent = 'TRACCIA STEREO ATTIVA: ' + lastAudioFileName + ' (clicca sulla forma d\'onda per spostarti)';
+    const jingleNote = (introData || outroData || bgmData) ? ' [' + partsDesc.join(' + ') + ']' : '';
+    document.getElementById('trackStageLabel').textContent = 'TRACCIA STEREO ATTIVA: ' + lastAudioFileName + jingleNote + ' (clicca sulla forma d\'onda per spostarti)';
 
     statusEl.style.display = 'none';
   }, 120);
@@ -1732,16 +2556,22 @@ function setPlayerButtonsEnabled(enabled) {
 function toggleReplayAudio() {
   const rp = document.getElementById('recordedPlayer');
   if (!rp.src) return;
-  if (rp.paused) {
-    rp.play().catch(()=>{});
-  } else {
-    rp.pause();
-  }
+  if (rp.paused) rp.play().catch(()=>{});
+  else rp.pause();
 }
 
 function deleteRecording() {
   if (!lastAudioBlobUrl) return;
-  if (!confirm('Vuoi davvero cancellare la registrazione corrente? L\'operazione non è reversibile.')) return;
+  document.getElementById('deleteConfirmModal').classList.add('show');
+}
+
+function closeDeleteConfirm() {
+  document.getElementById('deleteConfirmModal').classList.remove('show');
+}
+
+function confirmDeleteRecording() {
+  closeDeleteConfirm();
+  if (!lastAudioBlobUrl) return;
 
   const rp = document.getElementById('recordedPlayer');
   rp.pause();
@@ -1754,6 +2584,8 @@ function deleteRecording() {
   lastAudioFileName = '';
   leftChannelData = [];
   rightChannelData = [];
+  rawRecordedLeft = null;
+  rawRecordedRight = null;
   recordedPeaksL = null;
   recordedPeaksR = null;
 
@@ -1773,8 +2605,15 @@ function deleteRecording() {
 
   document.getElementById('recTimer').textContent = '00:00';
   document.getElementById('btnReplayAudio').textContent = 'Riascolta';
+  if (bgmData) {
+    const bb = document.getElementById('bgmBadge');
+    const bi = document.getElementById('bgmAdaptInfo');
+    if (bb) bb.textContent = 'Pronta • ' + formatDurationShort(bgmData.duration);
+    if (bi) bi.textContent = 'Durata originale musica: ' + formatDurationShort(bgmData.duration) + ' — Verrà adattata ai minuti e secondi esatti della sola intervista (sigle escluse).';
+  }
   document.getElementById('emailAudioHint').style.display = 'none';
   document.getElementById('shareStatusHint').style.display = 'none';
+  showToast('Registrazione cancellata. Sigle e musica restano pronte.', 'ok');
 }
 
 async function shareRecordingOrLink() {
@@ -1785,7 +2624,6 @@ async function shareRecordingOrLink() {
     hint.style.display = 'block';
   };
 
-  // Se c'e' una registrazione pronta, condividi il file audio
   if (lastAudioBlob && lastAudioFileName) {
     try {
       const mime = lastAudioExt === 'mp3' ? 'audio/mpeg' : 'audio/wav';
@@ -1802,14 +2640,12 @@ async function shareRecordingOrLink() {
     } catch (err) {
       if (err && err.name === 'AbortError') return;
     }
-    // Fallback desktop: scarica il file e avvisa come allegarlo
     const dl = document.getElementById('downloadAudioLink');
     if (dl) dl.click();
     showHint('Il browser su questo PC non supporta la condivisione diretta del file: "' + lastAudioFileName + '" è stato salvato nella cartella Download pronto da inviare su WhatsApp, Telegram o Email.');
     return;
   }
 
-  // Se non c'e' ancora una registrazione, condividi il link della stanza live
   const link = document.getElementById('inviteLinkInput').value;
   if (navigator.share) {
     try {
@@ -1824,17 +2660,12 @@ async function shareRecordingOrLink() {
       if (err && err.name === 'AbortError') return;
     }
   }
-  try {
-    await navigator.clipboard.writeText(link);
-    showHint('Nessuna registrazione presente: ho copiato negli appunti il link di invito alla diretta.');
-  } catch (e) {
-    showHint('Nessuna registrazione presente: usa il link di invito qui sopra per condividere la diretta.');
-  }
+  copyInviteLink();
+  showHint('Nessuna registrazione presente: ho copiato il link di invito alla diretta.');
 }
 
 function emailRecordedAudio() {
   if (!lastAudioBlobUrl || !lastAudioFileName) return;
-
   const dl = document.getElementById('downloadAudioLink');
   dl.click();
 
@@ -1846,7 +2677,7 @@ function emailRecordedAudio() {
 
   const hint = document.getElementById('emailAudioHint');
   hint.style.display = 'block';
-  hint.textContent = 'File "' + lastAudioFileName + '" salvato nella cartella Download e programma email aperto: allega il file scaricato prima di inviare (i browser non permettono di allegare file in automatico via mailto).';
+  hint.textContent = 'File "' + lastAudioFileName + '" salvato nella cartella Download e programma email aperto: allega il file scaricato prima di inviare.';
 
   setTimeout(() => {
     window.location.href = 'mailto:' + encodeURIComponent(to) + '?subject=' + subject + '&body=' + body;
@@ -1924,16 +2755,13 @@ function startVisualLoops() {
     const padLeft = 36;
     const trackW = W - padLeft - 10;
 
-    // Sfondo scuro professionale
     wCtx.fillStyle = '#070c18';
     wCtx.fillRect(0, 0, W, H);
 
-    // Fasce sottili per L e R
     wCtx.fillStyle = 'rgba(255, 255, 255, 0.025)';
     wCtx.fillRect(padLeft, 4, trackW, chH - 8);
     wCtx.fillRect(padLeft, midY + 4, trackW, chH - 8);
 
-    // Linee centrali dei due canali stereo e divisore centrale
     wCtx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
     wCtx.lineWidth = 1;
     wCtx.beginPath();
@@ -1949,7 +2777,6 @@ function startVisualLoops() {
     wCtx.lineTo(W, midY);
     wCtx.stroke();
 
-    // Etichette L e R a sinistra
     wCtx.font = '800 13px sans-serif';
     wCtx.textAlign = 'center';
     wCtx.textBaseline = 'middle';
@@ -1958,7 +2785,6 @@ function startVisualLoops() {
     wCtx.fillStyle = mode === 'placeholder' ? '#64748b' : (mode === 'paused' ? '#f59e0b' : '#10b981');
     wCtx.fillText('R', 18, midY + chH / 2);
 
-    // Disegna le barre stereo L e R
     const count = peaksL.length;
     const stepX = trackW / count;
     const barW = Math.max(2, stepX - 2);
@@ -1994,7 +2820,6 @@ function startVisualLoops() {
       }
     }
 
-    // Cursore di riproduzione sulla traccia attiva
     if (mode === 'active' && progress > 0) {
       const cx = padLeft + progress * trackW;
       wCtx.strokeStyle = '#ffffff';
@@ -2005,7 +2830,6 @@ function startVisualLoops() {
       wCtx.stroke();
     }
 
-    // Scritta centrale discreta quando è in modalità fittizia
     if (mode === 'placeholder') {
       wCtx.fillStyle = 'rgba(7, 12, 24, 0.72)';
       const boxW = 430, boxH = 30;
@@ -2281,13 +3105,18 @@ function exportEmbedCard() {
   a.click();
 }
 
-// ===== SCARICA PROGRAMMA PULITO SU PC =====
+// ===== GENERA HTML PULITO, COPIA TUTTO IL CODICE & SCARICA SU PC =====
 function getCleanAppHtml() {
   const clone = document.documentElement.cloneNode(true);
-  const cm=clone.querySelector('#codeModal'); if(cm)cm.classList.remove('show');
-  const cmTa=clone.querySelector('#codeModalTextarea'); if(cmTa)cmTa.textContent='';
+  const cm = clone.querySelector('#codeModal');
+  if (cm) cm.classList.remove('show');
+  const cmTa = clone.querySelector('#codeModalTextarea');
+  if (cmTa) cmTa.textContent = '';
+  const dm = clone.querySelector('#deleteConfirmModal');
+  if (dm) dm.classList.remove('show');
+  const tw = clone.querySelector('#toastWrap');
+  if (tw) tw.innerHTML = '';
 
-  // Ripristina stato pulito iniziale nella copia esportata
   const resetClass = (id, cls) => { const el = clone.querySelector('#' + id); if (el) el.classList.remove(cls); };
   resetClass('guestBanner', 'connected');
   resetClass('guestCard', 'guest-active');
@@ -2303,13 +3132,25 @@ function getCleanAppHtml() {
   resetClass('hostMicBadge', 'live');
   resetClass('guestCardBadge', 'live');
   resetClass('recBadge', 'rec');
+  resetClass('recBadge', 'paused');
+  resetClass('jingleBoxIntro', 'loaded');
+  resetClass('jingleBoxOutro', 'loaded');
+  resetClass('jingleBadgeIntro', 'live');
+  resetClass('jingleBadgeOutro', 'live');
+  resetClass('bgmBox', 'loaded');
+  resetClass('bgmBadge', 'live');
 
   const setText = (id, txt) => { const el = clone.querySelector('#' + id); if (el) el.textContent = txt; };
   setText('bannerTitle', 'In attesa dell\'ospite...');
   setText('bannerSub', 'Invia il link qui sotto via email o WhatsApp. Appena entra sentirai un doppio bip.');
   setText('peerStatusBadge', 'Avvio rete...');
   setText('hostMicBadge', 'Spento');
-  setText('guestCardTitle', 'Canale 2 — Ospite');
+  setText('tickerText1', DEFAULT_TICKER_1);
+  setText('tickerText2', DEFAULT_TICKER_2);
+  const ti1 = clone.querySelector('#tickerInput1');
+  if (ti1) ti1.setAttribute('value', DEFAULT_TICKER_1);
+  const ti2 = clone.querySelector('#tickerInput2');
+  if (ti2) ti2.setAttribute('value', DEFAULT_TICKER_2);
   setText('guestCardBadge', 'In attesa');
   setText('guestCardInfo', 'Nessun ospite collegato. Il bordo diventerà verde acceso all\'ingresso.');
   setText('recBadge', 'Pronto');
@@ -2318,6 +3159,36 @@ function getCleanAppHtml() {
   setText('trackStageLabel', 'Traccia Stereo di Anteprima (fittizia) — Qui apparirà la tua intervista');
   setText('recordedFileName', 'Traccia audio di esempio (nessuna registrazione attiva)');
   setText('recordedFileSize', 'In attesa di REC');
+  setText('jingleBadgeIntro', 'Nessuna');
+  setText('jingleBadgeOutro', 'Nessuna');
+  setText('jingleNameIntro', 'Nessun file caricato (MP3, WAV, OGG, M4A)');
+  setText('jingleNameOutro', 'Nessun file caricato (MP3, WAV, OGG, M4A)');
+  setText('bgmBadge', 'Nessuna');
+  setText('bgmName', 'Nessun file caricato (MP3, WAV, OGG, M4A)');
+  setText('bgmVolumeVal', '25%');
+  setText('speechVolumeVal', '100%');
+  setText('bgmAdaptInfo', 'La musica parte dopo la sigla iniziale (o dopo l\'evanescenza iniziale se non c\'è sigla) e termina prima dell\'evanescenza finale, adattata ai minuti e secondi esatti della sola finestra utile.');
+  const bgmVolEl = clone.querySelector('#bgmVolume');
+  if (bgmVolEl) bgmVolEl.setAttribute('value', '25');
+  const speechVolEl = clone.querySelector('#speechVolume');
+  if (speechVolEl) speechVolEl.setAttribute('value', '100');
+  setText('bgmFadeInVal', '1.5s');
+  setText('bgmFadeOutVal', '2.0s');
+  const bgmFi = clone.querySelector('#bgmFadeIn');
+  if (bgmFi) bgmFi.setAttribute('value', '1.5');
+  const bgmFo = clone.querySelector('#bgmFadeOut');
+  if (bgmFo) bgmFo.setAttribute('value', '2.0');
+  const duckChk = clone.querySelector('#bgmDuckCheck');
+  if (duckChk) duckChk.removeAttribute('checked');
+  const duckParams = clone.querySelector('#bgmDuckParams');
+  if (duckParams) duckParams.classList.add('disabled');
+  const duckLvl = clone.querySelector('#bgmDuckLevel');
+  if (duckLvl) duckLvl.setAttribute('value', '25');
+  setText('bgmDuckLevelVal', '25%');
+  ['btnPreviewBgm', 'btnRemoveBgm', 'btnPreviewIntro', 'btnRemoveIntro', 'btnPreviewOutro', 'btnRemoveOutro'].forEach(id => {
+    const b = clone.querySelector('#' + id);
+    if (b) { b.disabled = true; if (id.includes('Preview')) b.textContent = '▶ Prova'; }
+  });
   ['btnReplayAudio', 'btnDownloadAudio', 'btnPlayerShare', 'btnEmailAudio', 'btnCoverAudio', 'btnDeleteAudio'].forEach(id => {
     const b = clone.querySelector('#' + id);
     if (b) b.disabled = true;
@@ -2327,7 +3198,6 @@ function getCleanAppHtml() {
   if (btnMic) { btnMic.disabled = false; btnMic.textContent = 'Attiva Microfono Regia'; }
   const btnRecStart = clone.querySelector('#btnRecStart');
   if (btnRecStart) btnRecStart.disabled = false;
-  resetClass('recBadge', 'paused');
   const btnRecPause = clone.querySelector('#btnRecPause');
   if (btnRecPause) { btnRecPause.disabled = true; btnRecPause.textContent = '❚❚ Pausa'; btnRecPause.className = 'btn-white'; }
   const btnRecStop = clone.querySelector('#btnRecStop');
@@ -2353,6 +3223,7 @@ function getCleanAppHtml() {
 
   return '<!DOCTYPE html>\n' + clone.outerHTML;
 }
+
 function downloadSelf() {
   const html = getCleanAppHtml();
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -2364,15 +3235,60 @@ function downloadSelf() {
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('File podcast-studio-live.html scaricato sul PC!', 'ok');
 }
 
-async function copyAllAppCode(btn){const code=getCleanAppHtml();let copied=false;
- if(navigator.clipboard&&navigator.clipboard.writeText){try{await navigator.clipboard.writeText(code);copied=true;}catch(e){}}
- if(!copied){try{const ta=document.createElement('textarea');ta.value=code;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();copied=document.execCommand('copy');document.body.removeChild(ta);}catch(e){}}
- if(copied&&btn){const o=btn.textContent;btn.textContent='✓ Codice copiato!';setTimeout(()=>btn.textContent=o,2500);}else openCodeModal(code);}
-function openCodeModal(code){const m=document.getElementById('codeModal'),ta=document.getElementById('codeModalTextarea');if(!m||!ta)return;ta.value=code;m.classList.add('show');setTimeout(()=>{ta.focus();ta.select();},50);}
-function selectAndCopyModalCode(){const ta=document.getElementById('codeModalTextarea'),hint=document.getElementById('codeModalHint');if(!ta)return;ta.focus();ta.select();try{if(document.execCommand('copy')&&hint)hint.textContent='✓ Codice copiato negli appunti!';}catch(e){}}
-function closeCodeModal(){const m=document.getElementById('codeModal');if(m)m.classList.remove('show');}
+function copyAllAppCode(btn) {
+  const code = getCleanAppHtml();
+  let copied = false;
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = code;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    copied = document.execCommand('copy');
+    document.body.removeChild(ta);
+  } catch (e) {
+    copied = false;
+  }
+  if (copied && btn) {
+    const oldTxt = btn.textContent;
+    btn.textContent = '✓ Codice copiato!';
+    setTimeout(() => { btn.textContent = oldTxt; }, 2500);
+    showToast('Tutto il codice HTML è stato copiato negli appunti!', 'ok');
+  } else {
+    openCodeModal(code);
+  }
+}
+
+function openCodeModal(code) {
+  const modal = document.getElementById('codeModal');
+  const ta = document.getElementById('codeModalTextarea');
+  if (!modal || !ta) return;
+  ta.value = code;
+  modal.classList.add('show');
+  setTimeout(() => { ta.focus(); ta.select(); }, 50);
+}
+
+function selectAndCopyModalCode() {
+  const ta = document.getElementById('codeModalTextarea');
+  const hint = document.getElementById('codeModalHint');
+  if (!ta) return;
+  ta.focus();
+  ta.select();
+  try {
+    const ok = document.execCommand('copy');
+    if (ok && hint) hint.textContent = '✓ Codice copiato negli appunti!';
+  } catch (e) {}
+}
+
+function closeCodeModal() {
+  const modal = document.getElementById('codeModal');
+  if (modal) modal.classList.remove('show');
+}
 </script>
-</body>
-</html>
+
+</body></html>
