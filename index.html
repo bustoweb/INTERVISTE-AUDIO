@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PodCast Studio Live</title>
+<style>
+  :root {
+    --bg: #0f2240;
+    --panel: rgba(15, 31, 61, 0.88);
+    --panel-2: rgba(23, 45, 84, 0.92);
+    --border: #60a5fa;
+    --text: #f0f7ff;
+    --muted: #cbd5e1;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --green: #10b981;
+    --green-glow: rgba(16, 185, 129, 0.55);
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(135deg, #dbeafe 0%, #93c5fd 52%, #bae6fd 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.45;
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: 0.3px;
+  }
+  .brand-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 10px var(--red);
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .bg-picker-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: rgba(2, 6, 23, 0.45);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 14px;
+  }
+  .bg-picker-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-right: 2px;
+  }
+  .bg-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.65);
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  .bg-dot:hover {
+    transform: scale(1.15);
+    border-color: #ffffff;
+  }
+  .bg-dot.active {
+    border-color: #ffffff;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.45);
+    transform: scale(1.15);
+  }
+  .bg-custom-input {
+    width: 26px !important;
+    height: 24px !important;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.5) !important;
+    cursor: pointer;
+    background: transparent !important;
+    padding: 0 !important;
+  }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    transition: transform 0.1s, opacity 0.2s, background 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover:not(:disabled) { background: #233050; }
+  .btn-green { background: var(--green); color: #042f2e; font-weight: 700; }
+  .btn-green:hover:not(:disabled) { filter: brightness(1.1); }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-red:hover:not(:disabled) { filter: brightness(1.1); }
+  .btn-amber { background: var(--amber); color: #1e1b04; font-weight: 700; }
+  .btn-orange { background: #f97316; color: #ffffff; font-weight: 700; }
+  .btn-orange:hover:not(:disabled) { background: #ea580c; }
+  .btn-white { background: #ffffff; color: #0f172a; font-weight: 700; border: 1px solid #cbd5e1; }
+  .btn-white:hover:not(:disabled) { background: #f1f5f9; }
+  .btn-download-pc {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #ffffff;
+    font-weight: 800;
+    padding: 10px 16px;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.4);
+    border: 1px solid #34d399;
+  }
+  .btn-download-pc:hover {
+    filter: brightness(1.1);
+  }
+
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 18px 20px 40px;
+  }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Guest Status Banner */
+  .guest-banner {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: all 0.3s ease;
+  }
+  .guest-banner.connected {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.22), rgba(6, 78, 59, 0.45));
+    border-color: var(--green);
+    box-shadow: 0 0 24px var(--green-glow);
+    animation: pulseBanner 1.8s infinite;
+  }
+  @keyframes pulseBanner {
+    0%, 100% { box-shadow: 0 0 14px var(--green-glow); }
+    50% { box-shadow: 0 0 28px rgba(16, 185, 129, 0.75); }
+  }
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .status-dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--amber);
+    flex-shrink: 0;
+  }
+  .guest-banner.connected .status-dot {
+    background: var(--green);
+    box-shadow: 0 0 12px var(--green);
+  }
+  .status-title {
+    font-size: 1.08rem;
+    font-weight: 800;
+  }
+  .status-sub {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .guest-banner.connected .status-sub { color: #d1fae5; }
+
+  /* Grid & Cards */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .card.guest-active {
+    border: 2px solid var(--green);
+    box-shadow: 0 0 20px var(--green-glow);
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 8px;
+  }
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .badge {
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: var(--panel-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .badge.live { background: var(--green); color: #022c22; border-color: var(--green); }
+  .badge.rec { background: var(--red); color: #fff; border-color: var(--red); animation: blink 1s infinite; }
+  .badge.paused { background: var(--amber); color: #1e1b04; border-color: var(--amber); }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  /* Inputs */
+  .input-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  input[type="text"], input[type="email"], select {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    flex: 1;
+    min-width: 180px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  label {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+  .field { margin-bottom: 12px; }
+
+  /* VU Meter */
+  .vu-wrap {
+    height: 16px;
+    background: var(--bg);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin: 10px 0;
+  }
+  .vu-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #10b981 0%, #f59e0b 75%, #ef4444 100%);
+    transition: width 0.06s linear;
+  }
+  .controls-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .track-stage {
+    position: relative;
+    margin: 12px 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px dashed rgba(148, 163, 184, 0.45);
+    background: #070c18;
+    transition: border-color 0.3s, box-shadow 0.3s, border-style 0.3s;
+  }
+  .track-stage.recording {
+    border: 2px solid #ef4444;
+    box-shadow: 0 0 22px rgba(239, 68, 68, 0.35);
+  }
+  .track-stage.paused {
+    border: 2px solid #f59e0b;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.3);
+  }
+  .track-stage.active-track {
+    border: 2px solid #38bdf8;
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+  }
+  .track-header-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+    background: rgba(15, 23, 42, 0.9);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .track-legend {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .legend-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #64748b;
+  }
+  .track-stage.recording .legend-dot.ch-l { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+  .track-stage.recording .legend-dot.ch-r { background: #10b981; box-shadow: 0 0 8px #10b981; }
+  .track-stage.active-track .legend-dot.ch-l { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+  .track-stage.active-track .legend-dot.ch-r { background: #10b981; box-shadow: 0 0 8px #10b981; }
+  .track-stage.paused .legend-dot { background: #f59e0b; }
+  .waveform-box {
+    background: #070c18;
+    height: 144px;
+    width: 100%;
+    display: block;
+    cursor: pointer;
+  }
+  .rec-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 6px;
+  }
+  .timer {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+  .player-box {
+    margin-top: 16px;
+    padding: 14px;
+    background: rgba(7, 12, 24, 0.72);
+    border: 1px dashed rgba(148, 163, 184, 0.45);
+    border-radius: 10px;
+    display: block;
+    transition: all 0.3s ease;
+  }
+  .player-box.is-placeholder audio {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .player-box.is-active {
+    background: rgba(7, 18, 38, 0.92);
+    border: 2px solid var(--green);
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.28);
+  }
+  .player-box.is-active audio {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .player-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  audio {
+    width: 100%;
+    margin: 10px 0 4px;
+  }
+  .notice {
+    font-size: 0.83rem;
+    color: var(--muted);
+    background: rgba(59, 130, 246, 0.1);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-top: 10px;
+  }
+  .notice-amber {
+    font-size: 0.83rem;
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-top: 10px;
+    display: none;
+  }
+
+  /* Save PC Card at bottom */
+  .save-pc-bar {
+    margin-top: 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .save-pc-text {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .save-pc-text strong {
+    color: var(--text);
+  }
+
+  /* Fullscreen Alert Popup when Guest Enters */
+  .entry-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 20px;
+  }
+  .entry-modal.show { display: flex; }
+  .entry-card {
+    background: linear-gradient(145deg, #064e3b, #022c22);
+    border: 3px solid var(--green);
+    border-radius: 18px;
+    padding: 28px 32px;
+    max-width: 460px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 0 50px rgba(16, 185, 129, 0.65);
+    animation: popFlash 0.9s infinite alternate;
+  }
+  @keyframes popFlash {
+    from { border-color: #10b981; transform: scale(1); }
+    to { border-color: #6ee7b7; transform: scale(1.02); }
+  }
+  .entry-card h2 {
+    font-size: 1.7rem;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+  .entry-card p {
+    color: #d1fae5;
+    margin-bottom: 18px;
+    font-size: 1.05rem;
+  }
+
+  /* Guest Mode View */
+  #guestModeWrap {
+    display: none;
+    max-width: 520px;
+    margin: 40px auto;
+    padding: 0 16px;
+  }
+
+  /* Cover Studio */
+  .cover-layout {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .cover-layout { grid-template-columns: 1fr; }
+  }
+  .canvas-stage {
+    background: #060911;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  #coverCanvas {
+    max-width: 100%;
+    max-height: 540px;
+    border-radius: 10px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.6);
+  }
+  .palette-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .swatch {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 2px solid #fff;
+    cursor: pointer;
+  }
+  .color-pickers {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  input[type="color"] {
+    width: 44px; height: 34px;
+    border: none; background: transparent; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header id="mainHeader">
+  <div class="brand">
+    <span class="brand-dot" id="headerDot"></span>
+    <span>PodCast Studio Live</span>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('studio', this)">Studio Interviste</button>
+    <button class="tab-btn" onclick="switchTab('cover', this)">Copertina Multimediale</button>
+  </div>
+  <div class="header-actions">
+    <div class="bg-picker-bar" title="Scegli colore di sfondo">
+      <span class="bg-picker-label">Sfondo</span>
+      <button type="button" class="bg-dot" data-theme="azzurrino" style="background:linear-gradient(135deg,#dbeafe,#93c5fd)" title="Azzurrino Soft" onclick="setBgTheme('azzurrino')"></button>
+      <button type="button" class="bg-dot" data-theme="celeste" style="background:linear-gradient(135deg,#bae6fd,#38bdf8)" title="Celeste Cielo" onclick="setBgTheme('celeste')"></button>
+      <button type="button" class="bg-dot" data-theme="electric" style="background:linear-gradient(135deg,#0033ff,#0066ff)" title="Blu Elettrico" onclick="setBgTheme('electric')"></button>
+      <button type="button" class="bg-dot" data-theme="ocean" style="background:linear-gradient(135deg,#0c4a6e,#0284c7)" title="Blu Oceano" onclick="setBgTheme('ocean')"></button>
+      <button type="button" class="bg-dot" data-theme="teal" style="background:linear-gradient(135deg,#115e59,#14b8a6)" title="Turchese" onclick="setBgTheme('teal')"></button>
+      <button type="button" class="bg-dot" data-theme="mint" style="background:linear-gradient(135deg,#d1fae5,#6ee7b7)" title="Verde Menta Soft" onclick="setBgTheme('mint')"></button>
+      <button type="button" class="bg-dot" data-theme="emerald" style="background:linear-gradient(135deg,#064e3b,#059669)" title="Verde Smeraldo" onclick="setBgTheme('emerald')"></button>
+      <button type="button" class="bg-dot" data-theme="lavender" style="background:linear-gradient(135deg,#ede9fe,#c4b5fd)" title="Lavanda Soft" onclick="setBgTheme('lavender')"></button>
+      <button type="button" class="bg-dot" data-theme="purple" style="background:linear-gradient(135deg,#3b0764,#7c3aed)" title="Viola Broadcast" onclick="setBgTheme('purple')"></button>
+      <button type="button" class="bg-dot" data-theme="rose" style="background:linear-gradient(135deg,#fce7f3,#f9a8d4)" title="Rosa Pastello" onclick="setBgTheme('rose')"></button>
+      <button type="button" class="bg-dot" data-theme="red" style="background:linear-gradient(135deg,#7f1d1d,#dc2626)" title="Rosso On-Air" onclick="setBgTheme('red')"></button>
+      <button type="button" class="bg-dot" data-theme="amber" style="background:linear-gradient(135deg,#7c2d12,#ea580c)" title="Arancio Studio" onclick="setBgTheme('amber')"></button>
+      <button type="button" class="bg-dot" data-theme="sand" style="background:linear-gradient(135deg,#fef3c7,#fcd34d)" title="Sabbia Calda" onclick="setBgTheme('sand')"></button>
+      <button type="button" class="bg-dot" data-theme="night" style="background:linear-gradient(135deg,#0b101b,#1e293b)" title="Notte Radio" onclick="setBgTheme('night')"></button>
+      <button type="button" class="bg-dot" data-theme="graphite" style="background:linear-gradient(135deg,#111827,#4b5563)" title="Grafite Pro" onclick="setBgTheme('graphite')"></button>
+      <input type="color" id="customBgColor" class="bg-custom-input" value="#93c5fd" title="Scegli un colore libero" oninput="setCustomBgColor(this.value)">
+    </div>
+    <button class="btn-secondary" onclick="playEntryBeep()">Test Bip</button>
+    <button class="btn-amber" onclick="simulateGuestEntry()">Simula Ospite</button>
+    <button class="btn-download-pc" onclick="downloadSelf()">Scarica Programma su PC (.html)</button>
+  </div>
+</header>
+
+<!-- MODAL INGRESSO OSPITE -->
+<div class="entry-modal" id="entryModal">
+  <div class="entry-card">
+    <h2>L'OSPITE È ENTRATO!</h2>
+    <p id="entryModalText">Ospite connesso in diretta.</p>
+    <button class="btn-green" style="width:100%; padding:12px; font-size:1rem;" onclick="closeEntryModal()">OK, INIZIAMO</button>
+  </div>
+</div>
+
+<!-- MODALITÀ OSPITE (quando si apre ?join=ID) -->
+<div id="guestModeWrap">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Collegamento Intervista Live</div>
+      <span class="badge" id="guestConnBadge">Pronto</span>
+    </div>
+    <p style="color:var(--muted); margin-bottom:14px; font-size:0.92rem;">
+      Inserisci il tuo nome e premi il pulsante verde per collegare il microfono alla regia.
+    </p>
+    <div class="field">
+      <label for="guestNameInput">Il tuo nome</label>
+      <input type="text" id="guestNameInput" placeholder="Es. Marco Rossi">
+    </div>
+    <button class="btn-green" id="btnGuestJoin" style="width:100%; padding:13px; font-size:1rem;" onclick="joinAsGuest()">Entra in Diretta Audio</button>
+    <div class="vu-wrap" style="margin-top:16px;"><div class="vu-bar" id="guestSelfVu"></div></div>
+    <div id="guestStatusMsg" class="notice">In attesa di collegamento...</div>
+    <audio id="guestRemoteAudio" autoplay></audio>
+  </div>
+</div>
+
+<!-- INTERFACCIA REGIA HOST -->
+<div class="container" id="hostApp">
+
+  <!-- TAB 1: STUDIO INTERVISTE -->
+  <div class="view active" id="view-studio">
+
+    <!-- BANNER STATO OSPITE -->
+    <div class="guest-banner" id="guestBanner">
+      <div class="status-left">
+        <div class="status-dot"></div>
+        <div>
+          <div class="status-title" id="bannerTitle">In attesa dell'ospite...</div>
+          <div class="status-sub" id="bannerSub">Invia il link qui sotto via email o WhatsApp. Appena entra sentirai un doppio bip.</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-secondary" onclick="playEntryBeep()">Prova Bip</button>
+        <button class="btn-red" id="btnDisconnectGuest" style="display:none;" onclick="disconnectGuest()">Disconnetti Ospite</button>
+      </div>
+    </div>
+
+    <!-- INVITO OSPITE -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header">
+        <div class="card-title">1. Link di Invito per l'Ospite</div>
+        <span class="badge" id="peerStatusBadge">Avvio rete...</span>
+      </div>
+      <div class="input-row">
+        <input type="text" id="inviteLinkInput" readonly value="Generazione link stanza in corso...">
+        <button class="btn-primary" onclick="copyInviteLink()">Copia Link</button>
+        <button class="btn-green" onclick="shareWhatsApp()">Invia su WhatsApp</button>
+        <button class="btn-amber" onclick="shareEmailInvite()">Invia via Email</button>
+      </div>
+      <div class="input-row" style="margin-bottom:0;">
+        <input type="email" id="guestEmailInput" placeholder="Email ospite (facoltativa, usata per inviare invito e file audio)">
+      </div>
+      <div class="notice" id="fileProtocolNotice" style="display:none;">
+        Attenzione: stai aprendo il file direttamente dal PC (<code>file://</code>). Puoi provare subito microfono, registrazione, bip, riascolto, cancellazione e copertina qui sul PC, ma per far collegare un ospite da casa sua dovrai caricare questo file su <strong>GitHub Pages</strong> o <strong>Netlify Drop</strong> (gratuito) e inviare il link <code>https://...</code>.
+      </div>
+    </div>
+
+    <!-- MIXER 2 CANALI -->
+    <div class="grid-2">
+      <!-- CANALE 1: HOST -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Canale 1 — La Tua Voce (Regia)</div>
+          <span class="badge" id="hostMicBadge">Spento</span>
+        </div>
+        <button class="btn-primary" id="btnStartMic" style="width:100%;" onclick="initHostMic()">Attiva Microfono Regia</button>
+        <div class="vu-wrap"><div class="vu-bar" id="hostVu"></div></div>
+        <div class="controls-row">
+          <span style="font-size:0.82rem; color:var(--muted); width:62px;">Volume</span>
+          <input type="range" id="hostVol" min="0" max="1.5" step="0.05" value="1" oninput="updateVolumes()">
+          <button class="btn-secondary" id="btnMuteHost" onclick="toggleMuteHost()">Muto</button>
+        </div>
+      </div>
+
+      <!-- CANALE 2: OSPITE -->
+      <div class="card" id="guestCard">
+        <div class="card-header">
+          <div class="card-title" id="guestCardTitle">Canale 2 — Ospite</div>
+          <span class="badge" id="guestCardBadge">In attesa</span>
+        </div>
+        <div style="font-size:0.86rem; color:var(--muted); min-height:36px;" id="guestCardInfo">
+          Nessun ospite collegato. Il bordo diventerà verde acceso all'ingresso.
+        </div>
+        <div class="vu-wrap"><div class="vu-bar" id="guestVu"></div></div>
+        <div class="controls-row">
+          <span style="font-size:0.82rem; color:var(--muted); width:62px;">Volume</span>
+          <input type="range" id="guestVol" min="0" max="1.5" step="0.05" value="1" oninput="updateVolumes()">
+          <button class="btn-secondary" id="btnMuteGuest" onclick="toggleMuteGuest()">Muto</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTRAZIONE E PLAYER -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">2. Registrazione Intervista & Player Audio Stereo</div>
+        <span class="badge" id="recBadge">Pronto</span>
+      </div>
+
+      <div class="track-stage" id="trackStage">
+        <div class="track-header-strip">
+          <span id="trackStageLabel">Traccia Stereo di Anteprima (fittizia) — Qui apparirà la tua intervista</span>
+          <div class="track-legend">
+            <span class="legend-pill"><span class="legend-dot ch-l"></span> Canale L (Sinistra)</span>
+            <span class="legend-pill"><span class="legend-dot ch-r"></span> Canale R (Destra)</span>
+          </div>
+        </div>
+        <canvas id="waveCanvas" class="waveform-box" width="900" height="144" title="Clicca sulla traccia registrata per spostare la riproduzione"></canvas>
+      </div>
+
+      <div class="rec-bar">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <button class="btn-red" id="btnRecStart" onclick="startRecording()">● REC</button>
+          <button class="btn-white" id="btnRecPause" disabled onclick="togglePauseRecording()">❚❚ Pausa</button>
+          <button class="btn-orange" id="btnRecStop" disabled onclick="stopRecording()">■ Stop</button>
+          <button class="btn-primary" id="btnRecShare" onclick="shareRecordingOrLink()" title="Condividi l'audio registrato o il link della diretta">Condividi</button>
+        </div>
+        <div class="timer" id="recTimer">00:00</div>
+      </div>
+      <div class="notice-amber" id="shareStatusHint"></div>
+      <div id="encodingStatus" style="font-size:0.85rem; color:var(--amber); margin-top:8px; display:none;"></div>
+
+      <div class="player-box is-placeholder" id="playerBox">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong id="recordedFileName">Traccia audio di esempio (nessuna registrazione attiva)</strong>
+          <span class="badge" id="recordedFileSize">In attesa di REC</span>
+        </div>
+        <audio id="recordedPlayer" controls></audio>
+        <div class="player-actions">
+          <button class="btn-primary" type="button" id="btnReplayAudio" disabled onclick="toggleReplayAudio()">Riascolta</button>
+          <a id="downloadAudioLink" download="intervista-podcast.mp3" style="text-decoration:none;">
+            <button class="btn-green" type="button" id="btnDownloadAudio" disabled>Scarica File</button>
+          </a>
+          <button class="btn-primary" type="button" id="btnPlayerShare" disabled onclick="shareRecordingOrLink()">Condividi</button>
+          <button class="btn-amber" type="button" id="btnEmailAudio" disabled onclick="emailRecordedAudio()">Invia via Email</button>
+          <button class="btn-secondary" type="button" id="btnCoverAudio" disabled onclick="sendAudioToCover()">Usa nella Copertina</button>
+          <button class="btn-red" type="button" id="btnDeleteAudio" disabled onclick="deleteRecording()">Cancella File</button>
+        </div>
+        <div class="notice-amber" id="emailAudioHint"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: COPERTINA MULTIMEDIALE -->
+  <div class="view" id="view-cover">
+    <div class="cover-layout">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Impostazioni Copertina</div>
+        </div>
+        <div class="field">
+          <label>Formato</label>
+          <select id="coverFormat" onchange="resizeCoverCanvas()">
+            <option value="1:1">1:1 Quadrato (Podcast / Instagram)</option>
+            <option value="16:9">16:9 Orizzontale (YouTube / Sito)</option>
+            <option value="9:16">9:16 Verticale (Reels / TikTok)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Etichetta / Nome Podcast</label>
+          <input type="text" id="covBrand" value="PODCAST LIVE" oninput="drawCover()">
+        </div>
+        <div class="field">
+          <label>Titolo Episodio</label>
+          <input type="text" id="covTitle" value="Intervista in diretta" oninput="drawCover()">
+        </div>
+        <div class="field">
+          <label>Ospite / Sottotitolo</label>
+          <input type="text" id="covSub" value="Con ospite speciale" oninput="drawCover()">
+        </div>
+        <div class="field">
+          <label>Palette Colori (salvata in automatico)</label>
+          <div class="palette-row">
+            <div class="swatch" style="background:linear-gradient(135deg,#0f172a,#2563eb)" onclick="applyPalette('#0f172a','#2563eb','#38bdf8')"></div>
+            <div class="swatch" style="background:linear-gradient(135deg,#1f102e,#9333ea)" onclick="applyPalette('#1f102e','#9333ea','#f472b6')"></div>
+            <div class="swatch" style="background:linear-gradient(135deg,#052e16,#059669)" onclick="applyPalette('#052e16','#059669','#34d399')"></div>
+            <div class="swatch" style="background:linear-gradient(135deg,#2a0a0a,#dc2626)" onclick="applyPalette('#2a0a0a','#dc2626','#fbbf24')"></div>
+          </div>
+          <div class="color-pickers">
+            <div><label>Sfondo 1</label><input type="color" id="colBg1" value="#0f172a" oninput="savePalette();drawCover()"></div>
+            <div><label>Sfondo 2</label><input type="color" id="colBg2" value="#1e3a8a" oninput="savePalette();drawCover()"></div>
+            <div><label>Accento</label><input type="color" id="colAcc" value="#38bdf8" oninput="savePalette();drawCover()"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Foto Ospite o Sfondo (opzionale)</label>
+          <input type="file" id="covImgInput" accept="image/*" onchange="loadCoverImage(event)" style="color:var(--muted); font-size:0.84rem;">
+        </div>
+        <div class="field">
+          <label>Carica Audio per Video Promo (oppure usa l'intervista registrata)</label>
+          <input type="file" id="covAudioInput" accept="audio/*" onchange="loadCoverAudio(event)" style="color:var(--muted); font-size:0.84rem;">
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+          <button class="btn-green" onclick="exportCoverPNG()">Scarica Copertina PNG</button>
+          <button class="btn-primary" id="btnPromoVid" onclick="togglePromoRecording()">Registra Video Promo (.webm)</button>
+          <button class="btn-secondary" onclick="exportEmbedCard()">Esporta Card Player HTML</button>
+        </div>
+        <div id="coverAudioStatus" class="notice" style="margin-top:10px;">Nessun audio collegato alla copertina (onda in modalità anteprima).</div>
+      </div>
+
+      <div class="canvas-stage">
+        <canvas id="coverCanvas" width="800" height="800"></canvas>
+        <div style="margin-top:12px; display:flex; gap:10px; align-items:center;">
+          <button class="btn-secondary" id="btnPlayCoverAudio" onclick="toggleCoverAudioPreview()" disabled>Ascolta Anteprima con Onda</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRA SALVATAGGIO SU PC -->
+  <div class="save-pc-bar">
+    <div class="save-pc-text">
+      <strong>Vuoi salvare una copia pulita del programma sul tuo PC?</strong> Scarica il file HTML singolo e aprilo quando vuoi con Chrome o Edge.
+    </div>
+    <button class="btn-download-pc" onclick="downloadSelf()">Scarica Programma su PC (.html)</button>
+  </div>
+</div>
+
+<!-- Librerie opzionali caricate in modo non bloccante -->
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js" defer></script>
+
+<script>
+// ===== STATO GLOBALE =====
+let audioCtx = null;
+let hostStream = null;
+let hostSource = null, hostGain = null, hostAnalyser = null;
+let guestSource = null, guestGain = null, guestAnalyser = null;
+let mixDest = null, mixAnalyser = null;
+let hostMuted = false, guestMuted = false;
+
+let peer = null;
+let currentCall = null;
+let currentConn = null;
+let roomId = 'psl-' + Math.random().toString(36).substring(2, 9);
+let guestName = 'Ospite';
+let isGuestConnected = false;
+
+// Registrazione
+let isRecording = false;
+let isPaused = false;
+let recElapsedMs = 0;
+let recSegmentStart = 0;
+let recTimerInterval = null;
+let recProcessor = null;
+let recSourceNode = null;
+let leftChannelData = [];
+let rightChannelData = [];
+let recSampleRate = 44100;
+let lastAudioBlob = null;
+let lastAudioBlobUrl = null;
+let lastAudioFileName = '';
+let lastAudioExt = 'mp3';
+let recordedPeaksL = null;
+let recordedPeaksR = null;
+let liveStereoBarsL = new Array(96).fill(0);
+let liveStereoBarsR = new Array(96).fill(0);
+
+// Traccia stereo fittizia (L e R) pre-generata per l'anteprima
+const DUMMY_BARS_COUNT = 110;
+const DUMMY_PEAKS_L = Array.from({ length: DUMMY_BARS_COUNT }, (_, i) => {
+  const env = Math.sin((i / DUMMY_BARS_COUNT) * Math.PI);
+  const wave = 0.25 + 0.55 * Math.abs(Math.sin(i * 0.42) * Math.cos(i * 0.17));
+  return Math.max(0.08, Math.min(0.92, wave * (0.45 + 0.55 * env)));
+});
+const DUMMY_PEAKS_R = Array.from({ length: DUMMY_BARS_COUNT }, (_, i) => {
+  const env = Math.sin((i / DUMMY_BARS_COUNT) * Math.PI);
+  const wave = 0.22 + 0.58 * Math.abs(Math.cos(i * 0.37) * Math.sin(i * 0.21 + 0.8));
+  return Math.max(0.08, Math.min(0.92, wave * (0.45 + 0.55 * env)));
+});
+
+// Copertina
+let coverImg = null;
+let coverAudioEl = new Audio();
+let coverAudioSrc = null;
+let coverAnalyser = null;
+let coverAnimId = null;
+let promoRecorder = null;
+let promoChunks = [];
+let isPromoRecording = false;
+
+// ===== INIZIALIZZAZIONE =====
+const BG_THEMES = {
+  azzurrino: {
+    grad: 'linear-gradient(135deg, #dbeafe 0%, #93c5fd 52%, #bae6fd 100%)',
+    bg: '#0f2240',
+    panel: 'rgba(15, 31, 61, 0.88)',
+    panel2: 'rgba(23, 45, 84, 0.92)',
+    border: '#60a5fa',
+    muted: '#cbd5e1',
+    hex: '#93c5fd'
+  },
+  celeste: {
+    grad: 'linear-gradient(135deg, #e0f2fe 0%, #7dd3fc 52%, #38bdf8 100%)',
+    bg: '#0c2842',
+    panel: 'rgba(12, 36, 62, 0.88)',
+    panel2: 'rgba(18, 52, 86, 0.92)',
+    border: '#38bdf8',
+    muted: '#bae6fd',
+    hex: '#7dd3fc'
+  },
+  electric: {
+    grad: 'linear-gradient(135deg, #0033ff 0%, #0066ff 50%, #0022bb 100%)',
+    bg: '#0a1a4d',
+    panel: 'rgba(8, 18, 56, 0.88)',
+    panel2: 'rgba(16, 36, 98, 0.92)',
+    border: '#3b82f6',
+    muted: '#bfdbfe',
+    hex: '#0044ff'
+  },
+  ocean: {
+    grad: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 55%, #0369a1 100%)',
+    bg: '#08253a',
+    panel: 'rgba(8, 34, 54, 0.88)',
+    panel2: 'rgba(14, 52, 82, 0.92)',
+    border: '#38bdf8',
+    muted: '#bae6fd',
+    hex: '#0284c7'
+  },
+  teal: {
+    grad: 'linear-gradient(135deg, #115e59 0%, #14b8a6 55%, #0f766e 100%)',
+    bg: '#092e2c',
+    panel: 'rgba(8, 42, 40, 0.88)',
+    panel2: 'rgba(14, 62, 58, 0.92)',
+    border: '#2dd4bf',
+    muted: '#99f6e4',
+    hex: '#14b8a6'
+  },
+  mint: {
+    grad: 'linear-gradient(135deg, #d1fae5 0%, #6ee7b7 52%, #a7f3d0 100%)',
+    bg: '#0b2e26',
+    panel: 'rgba(10, 42, 34, 0.88)',
+    panel2: 'rgba(16, 60, 48, 0.92)',
+    border: '#34d399',
+    muted: '#a7f3d0',
+    hex: '#6ee7b7'
+  },
+  emerald: {
+    grad: 'linear-gradient(135deg, #022c22 0%, #059669 55%, #064e3b 100%)',
+    bg: '#052b22',
+    panel: 'rgba(4, 34, 28, 0.88)',
+    panel2: 'rgba(6, 56, 45, 0.92)',
+    border: '#10b981',
+    muted: '#a7f3d0',
+    hex: '#059669'
+  },
+  lavender: {
+    grad: 'linear-gradient(135deg, #ede9fe 0%, #c4b5fd 52%, #ddd6fe 100%)',
+    bg: '#1e163d',
+    panel: 'rgba(28, 20, 58, 0.88)',
+    panel2: 'rgba(42, 30, 84, 0.92)',
+    border: '#a78bfa',
+    muted: '#ddd6fe',
+    hex: '#c4b5fd'
+  },
+  purple: {
+    grad: 'linear-gradient(135deg, #2e1065 0%, #7c3aed 55%, #3b0764 100%)',
+    bg: '#1d0d40',
+    panel: 'rgba(26, 12, 54, 0.88)',
+    panel2: 'rgba(44, 20, 88, 0.92)',
+    border: '#a78bfa',
+    muted: '#ddd6fe',
+    hex: '#7c3aed'
+  },
+  rose: {
+    grad: 'linear-gradient(135deg, #fce7f3 0%, #f9a8d4 52%, #fbcfe8 100%)',
+    bg: '#381326',
+    panel: 'rgba(52, 16, 36, 0.88)',
+    panel2: 'rgba(76, 24, 52, 0.92)',
+    border: '#f472b6',
+    muted: '#fbcfe8',
+    hex: '#f9a8d4'
+  },
+  red: {
+    grad: 'linear-gradient(135deg, #450a0a 0%, #dc2626 55%, #7f1d1d 100%)',
+    bg: '#360b0f',
+    panel: 'rgba(42, 10, 14, 0.88)',
+    panel2: 'rgba(72, 16, 22, 0.92)',
+    border: '#f87171',
+    muted: '#fecaca',
+    hex: '#dc2626'
+  },
+  amber: {
+    grad: 'linear-gradient(135deg, #431407 0%, #ea580c 55%, #7c2d12 100%)',
+    bg: '#361307',
+    panel: 'rgba(44, 16, 8, 0.88)',
+    panel2: 'rgba(72, 26, 12, 0.92)',
+    border: '#fb923c',
+    muted: '#fed7aa',
+    hex: '#ea580c'
+  },
+  sand: {
+    grad: 'linear-gradient(135deg, #fef3c7 0%, #fcd34d 52%, #fde68a 100%)',
+    bg: '#33240a',
+    panel: 'rgba(46, 32, 10, 0.88)',
+    panel2: 'rgba(68, 48, 16, 0.92)',
+    border: '#fbbf24',
+    muted: '#fde68a',
+    hex: '#fcd34d'
+  },
+  night: {
+    grad: 'linear-gradient(135deg, #070b14 0%, #111a2e 55%, #090e1a 100%)',
+    bg: '#0b101b',
+    panel: 'rgba(19, 27, 46, 0.94)',
+    panel2: 'rgba(26, 36, 61, 0.95)',
+    border: '#273554',
+    muted: '#94a3b8',
+    hex: '#0b101b'
+  },
+  graphite: {
+    grad: 'linear-gradient(135deg, #030712 0%, #374151 55%, #111827 100%)',
+    bg: '#141b26',
+    panel: 'rgba(17, 24, 39, 0.92)',
+    panel2: 'rgba(31, 41, 55, 0.94)',
+    border: '#6b7280',
+    muted: '#d1d5db',
+    hex: '#374151'
+  }
+};
+
+function setBgTheme(key, save = true) {
+  const t = BG_THEMES[key] || BG_THEMES.azzurrino;
+  document.body.style.background = t.grad;
+  document.body.style.backgroundAttachment = 'fixed';
+  const root = document.documentElement.style;
+  root.setProperty('--bg', t.bg);
+  root.setProperty('--panel', t.panel);
+  root.setProperty('--panel-2', t.panel2);
+  root.setProperty('--border', t.border);
+  root.setProperty('--muted', t.muted);
+
+  document.querySelectorAll('.bg-dot').forEach(d => {
+    d.classList.toggle('active', d.dataset.theme === key);
+  });
+  const picker = document.getElementById('customBgColor');
+  if (picker) picker.value = t.hex;
+
+  if (save) {
+    try { localStorage.setItem('psl_bg_theme_v2', JSON.stringify({ mode: 'preset', key })); } catch(e) {}
+  }
+}
+
+function setCustomBgColor(hex, save = true) {
+  document.body.style.background = `linear-gradient(135deg, ${hex} 0%, #1e293b 100%)`;
+  document.body.style.backgroundAttachment = 'fixed';
+  const root = document.documentElement.style;
+  root.setProperty('--bg', '#0e1729');
+  root.setProperty('--panel', 'rgba(12, 18, 34, 0.88)');
+  root.setProperty('--panel-2', 'rgba(20, 30, 56, 0.92)');
+  root.setProperty('--border', hex);
+  root.setProperty('--muted', '#cbd5e1');
+
+  document.querySelectorAll('.bg-dot').forEach(d => d.classList.remove('active'));
+  const picker = document.getElementById('customBgColor');
+  if (picker) picker.value = hex;
+
+  if (save) {
+    try { localStorage.setItem('psl_bg_theme_v2', JSON.stringify({ mode: 'custom', hex })); } catch(e) {}
+  }
+}
+
+function loadSavedBgTheme() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('psl_bg_theme_v2'));
+    if (saved && saved.mode === 'preset' && BG_THEMES[saved.key]) {
+      setBgTheme(saved.key, false);
+      return;
+    }
+    if (saved && saved.mode === 'custom' && saved.hex) {
+      setCustomBgColor(saved.hex, false);
+      return;
+    }
+  } catch(e) {}
+  setBgTheme('azzurrino', false);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadSavedBgTheme();
+  loadSavedPalette();
+  const params = new URLSearchParams(window.location.search);
+  const joinId = params.get('join');
+  if (joinId) {
+    document.getElementById('mainHeader').style.display = 'none';
+    document.getElementById('hostApp').style.display = 'none';
+    document.getElementById('guestModeWrap').style.display = 'block';
+    window.targetRoomId = joinId;
+  } else {
+    if (window.location.protocol === 'file:') {
+      document.getElementById('fileProtocolNotice').style.display = 'block';
+    }
+    setupHostLink();
+    setTimeout(initHostPeer, 600);
+    startVisualLoops();
+    drawCover();
+
+    const rp = document.getElementById('recordedPlayer');
+    rp.addEventListener('play', () => {
+      document.getElementById('btnReplayAudio').textContent = 'Pausa';
+    });
+    rp.addEventListener('pause', () => {
+      document.getElementById('btnReplayAudio').textContent = 'Riascolta';
+    });
+    rp.addEventListener('ended', () => {
+      document.getElementById('btnReplayAudio').textContent = 'Riascolta';
+    });
+    const wc = document.getElementById('waveCanvas');
+    if (wc) {
+      wc.addEventListener('click', (e) => {
+        if (!lastAudioBlobUrl || !rp.duration || isRecording) return;
+        const rect = wc.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        rp.currentTime = ratio * rp.duration;
+      });
+    }
+  }
+});
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+  if (tab === 'cover') drawCover();
+}
+
+function ensureAudioCtx() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+    recSampleRate = audioCtx.sampleRate;
+    mixDest = audioCtx.createMediaStreamDestination();
+    mixAnalyser = audioCtx.createAnalyser();
+    mixAnalyser.fftSize = 256;
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+// ===== SEGNALI ACUSTICI (SOLO IN CUFFIA/SPEAKER, MAI IN REGISTRAZIONE) =====
+function playEntryBeep() {
+  const ctx = ensureAudioCtx();
+  const now = ctx.currentTime;
+  const playTone = (freq, start, dur) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, start);
+    g.gain.setValueAtTime(0.001, start);
+    g.gain.exponentialRampToValueAtTime(0.35, start + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + dur + 0.02);
+  };
+  playTone(880, now, 0.16);
+  playTone(1320, now + 0.2, 0.26);
+}
+
+function playExitBeep() {
+  const ctx = ensureAudioCtx();
+  const now = ctx.currentTime;
+  const playTone = (freq, start, dur) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, start);
+    g.gain.setValueAtTime(0.001, start);
+    g.gain.exponentialRampToValueAtTime(0.28, start + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + dur + 0.02);
+  };
+  playTone(660, now, 0.18);
+  playTone(420, now + 0.2, 0.28);
+}
+
+// ===== UI INGRESSO / USCITA OSPITE =====
+function onGuestEntered(name) {
+  guestName = name || 'Ospite';
+  isGuestConnected = true;
+  playEntryBeep();
+
+  const ora = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  document.getElementById('guestBanner').classList.add('connected');
+  document.getElementById('bannerTitle').textContent = 'OSPITE CONNESSO: ' + guestName;
+  document.getElementById('bannerSub').textContent = 'Entrato alle ' + ora + ' — Microfono ospite attivo nel mixer.';
+  document.getElementById('btnDisconnectGuest').style.display = 'inline-flex';
+
+  document.getElementById('guestCard').classList.add('guest-active');
+  document.getElementById('guestCardTitle').textContent = 'Canale 2 — ' + guestName;
+  const badge = document.getElementById('guestCardBadge');
+  badge.textContent = 'CONNESSO';
+  badge.classList.add('live');
+  document.getElementById('guestCardInfo').textContent = 'Segnale audio ospite collegato alle ' + ora + '.';
+
+  document.getElementById('entryModalText').textContent = guestName + ' è entrato nella stanza alle ' + ora + '.';
+  document.getElementById('entryModal').classList.add('show');
+}
+
+function closeEntryModal() {
+  document.getElementById('entryModal').classList.remove('show');
+}
+
+function onGuestLeft() {
+  if (!isGuestConnected) return;
+  isGuestConnected = false;
+  playExitBeep();
+
+  document.getElementById('guestBanner').classList.remove('connected');
+  document.getElementById('bannerTitle').textContent = 'Ospite disconnesso — In attesa...';
+  document.getElementById('bannerSub').textContent = 'La linea con l\'ospite si è chiusa.';
+  document.getElementById('btnDisconnectGuest').style.display = 'none';
+
+  document.getElementById('guestCard').classList.remove('guest-active');
+  document.getElementById('guestCardTitle').textContent = 'Canale 2 — Ospite';
+  const badge = document.getElementById('guestCardBadge');
+  badge.textContent = 'Disconnesso';
+  badge.classList.remove('live');
+  document.getElementById('guestCardInfo').textContent = 'In attesa di un nuovo collegamento.';
+  document.getElementById('guestVu').style.width = '0%';
+}
+
+function simulateGuestEntry() {
+  if (!isGuestConnected) {
+    onGuestEntered('Ospite Test (Simulazione)');
+  } else {
+    onGuestLeft();
+  }
+}
+
+function disconnectGuest() {
+  if (currentCall) { currentCall.close(); currentCall = null; }
+  if (currentConn) { currentConn.close(); currentConn = null; }
+  onGuestLeft();
+}
+
+// ===== LINK & INVIO (COPIA, WHATSAPP, EMAIL) =====
+function setupHostLink() {
+  const base = window.location.href.split('?')[0];
+  document.getElementById('inviteLinkInput').value = base + '?join=' + roomId;
+}
+
+function copyInviteLink() {
+  const inp = document.getElementById('inviteLinkInput');
+  inp.select();
+  navigator.clipboard.writeText(inp.value).then(() => {
+    alert('Link copiato! Ora puoi incollarlo su WhatsApp o via email.');
+  }).catch(() => {
+    document.execCommand('copy');
+    alert('Link copiato!');
+  });
+}
+
+function shareWhatsApp() {
+  const link = document.getElementById('inviteLinkInput').value;
+  const msg = encodeURIComponent('Ciao! Ecco il link per collegarti in diretta audio per l\'intervista: ' + link);
+  window.open('https://wa.me/?text=' + msg, '_blank');
+}
+
+function shareEmailInvite() {
+  const link = document.getElementById('inviteLinkInput').value;
+  const to = document.getElementById('guestEmailInput').value.trim();
+  const subject = encodeURIComponent('Invito intervista audio in diretta');
+  const body = encodeURIComponent(
+    'Ciao,\n\nclicca su questo link per collegarti in diretta audio per la nostra intervista (non serve installare nulla, basta consentire il microfono):\n\n' +
+    link +
+    '\n\nA tra poco!'
+  );
+  window.location.href = 'mailto:' + encodeURIComponent(to) + '?subject=' + subject + '&body=' + body;
+}
+
+function initHostPeer() {
+  const badge = document.getElementById('peerStatusBadge');
+  if (typeof Peer === 'undefined') {
+    badge.textContent = 'Modalità Locale (offline)';
+    return;
+  }
+  try {
+    peer = new Peer(roomId, {
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' }
+        ]
+      }
+    });
+    peer.on('open', (id) => {
+      roomId = id;
+      setupHostLink();
+      badge.textContent = 'Stanza Online';
+      badge.classList.add('live');
+    });
+    peer.on('connection', (conn) => {
+      currentConn = conn;
+      conn.on('data', (data) => {
+        if (data && data.type === 'hello') {
+          guestName = data.name || 'Ospite';
+        }
+      });
+      conn.on('close', onGuestLeft);
+    });
+    peer.on('call', async (call) => {
+      currentCall = call;
+      if (!hostStream) {
+        try { await initHostMic(); } catch(e) {}
+      }
+      call.answer(hostStream || new MediaStream());
+      call.on('stream', (remoteStream) => {
+        attachGuestStream(remoteStream);
+        onGuestEntered(guestName);
+      });
+      call.on('close', onGuestLeft);
+      call.on('error', onGuestLeft);
+    });
+    peer.on('error', () => {
+      badge.textContent = 'Rete non disponibile';
+    });
+  } catch (e) {
+    badge.textContent = 'Errore Rete';
+  }
+}
+
+// ===== MICROFONO HOST & MIXER =====
+async function initHostMic() {
+  const ctx = ensureAudioCtx();
+  try {
+    hostStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    });
+    hostSource = ctx.createMediaStreamSource(hostStream);
+    hostGain = ctx.createGain();
+    hostAnalyser = ctx.createAnalyser();
+    hostAnalyser.fftSize = 256;
+
+    hostSource.connect(hostGain);
+    hostGain.connect(hostAnalyser);
+    hostGain.connect(mixDest);
+    hostGain.connect(mixAnalyser);
+
+    document.getElementById('hostMicBadge').textContent = 'ATTIVO';
+    document.getElementById('hostMicBadge').classList.add('live');
+    document.getElementById('btnStartMic').textContent = 'Microfono Attivo';
+    document.getElementById('btnStartMic').disabled = true;
+    updateVolumes();
+  } catch (err) {
+    alert('Impossibile accedere al microfono. Controlla i permessi del browser.');
+  }
+}
+
+function attachGuestStream(remoteStream) {
+  const ctx = ensureAudioCtx();
+  const a = new Audio();
+  a.srcObject = remoteStream;
+  a.muted = true;
+  a.play().catch(()=>{});
+
+  guestSource = ctx.createMediaStreamSource(remoteStream);
+  guestGain = ctx.createGain();
+  guestAnalyser = ctx.createAnalyser();
+  guestAnalyser.fftSize = 256;
+
+  guestSource.connect(guestGain);
+  guestGain.connect(guestAnalyser);
+  guestGain.connect(ctx.destination);
+  guestGain.connect(mixDest);
+  guestGain.connect(mixAnalyser);
+  updateVolumes();
+}
+
+function updateVolumes() {
+  if (hostGain) hostGain.gain.value = hostMuted ? 0 : parseFloat(document.getElementById('hostVol').value);
+  if (guestGain) guestGain.gain.value = guestMuted ? 0 : parseFloat(document.getElementById('guestVol').value);
+}
+
+function toggleMuteHost() {
+  hostMuted = !hostMuted;
+  const btn = document.getElementById('btnMuteHost');
+  btn.textContent = hostMuted ? 'Riattiva' : 'Muto';
+  btn.classList.toggle('btn-red', hostMuted);
+  updateVolumes();
+}
+
+function toggleMuteGuest() {
+  guestMuted = !guestMuted;
+  const btn = document.getElementById('btnMuteGuest');
+  btn.textContent = guestMuted ? 'Riattiva' : 'Muto';
+  btn.classList.toggle('btn-red', guestMuted);
+  updateVolumes();
+}
+
+// ===== MODALITÀ OSPITE =====
+async function joinAsGuest() {
+  const name = document.getElementById('guestNameInput').value.trim() || 'Ospite';
+  const msg = document.getElementById('guestStatusMsg');
+  const badge = document.getElementById('guestConnBadge');
+  if (typeof Peer === 'undefined') {
+    msg.textContent = 'Errore: libreria di rete non caricata. Controlla la connessione Internet.';
+    return;
+  }
+  msg.textContent = 'Richiesta accesso al microfono...';
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    });
+    const ctx = ensureAudioCtx();
+    const src = ctx.createMediaStreamSource(stream);
+    const an = ctx.createAnalyser();
+    an.fftSize = 256;
+    src.connect(an);
+    const arr = new Uint8Array(an.frequencyBinCount);
+    setInterval(() => {
+      an.getByteTimeDomainData(arr);
+      let max = 0;
+      for (let i=0; i<arr.length; i++) max = Math.max(max, Math.abs(arr[i] - 128));
+      document.getElementById('guestSelfVu').style.width = Math.min(100, (max / 64) * 100) + '%';
+    }, 60);
+
+    msg.textContent = 'Collegamento alla regia in corso...';
+    const gPeer = new Peer({
+      config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
+    });
+    gPeer.on('open', () => {
+      const conn = gPeer.connect(window.targetRoomId);
+      conn.on('open', () => conn.send({ type: 'hello', name }));
+      const call = gPeer.call(window.targetRoomId, stream);
+      call.on('stream', (hostAudio) => {
+        const el = document.getElementById('guestRemoteAudio');
+        el.srcObject = hostAudio;
+        el.play().catch(()=>{});
+        badge.textContent = 'IN DIRETTA';
+        badge.classList.add('live');
+        msg.textContent = 'Sei collegato in diretta con la regia! Puoi parlare.';
+        document.getElementById('btnGuestJoin').disabled = true;
+      });
+      call.on('close', () => {
+        badge.textContent = 'Chiusa';
+        badge.classList.remove('live');
+        msg.textContent = 'La chiamata è stata terminata dalla regia.';
+      });
+    });
+    gPeer.on('error', () => {
+      msg.textContent = 'Impossibile raggiungere la regia. Verifica che il conduttore abbia la pagina aperta.';
+    });
+  } catch (e) {
+    msg.textContent = 'Permesso microfono negato. Consenti il microfono nel browser e riprova.';
+  }
+}
+
+// ===== REGISTRAZIONE PCM -> MP3 (con fallback WAV) =====
+async function startRecording() {
+  if (!hostStream) await initHostMic();
+  if (!hostStream) return;
+  const ctx = ensureAudioCtx();
+
+  leftChannelData = [];
+  rightChannelData = [];
+  recordedPeaksL = null;
+  recordedPeaksR = null;
+  liveStereoBarsL = new Array(96).fill(0);
+  liveStereoBarsR = new Array(96).fill(0);
+  document.getElementById('emailAudioHint').style.display = 'none';
+  document.getElementById('shareStatusHint').style.display = 'none';
+
+  recSourceNode = ctx.createMediaStreamSource(mixDest.stream);
+  recProcessor = ctx.createScriptProcessor(4096, 2, 2);
+  recProcessor.onaudioprocess = (e) => {
+    if (!isRecording || isPaused) return;
+    const chL = new Float32Array(e.inputBuffer.getChannelData(0));
+    const chR = new Float32Array(e.inputBuffer.getChannelData(1));
+    leftChannelData.push(chL);
+    rightChannelData.push(chR);
+    let peakL = 0, peakR = 0;
+    for (let i = 0; i < chL.length; i += 8) {
+      const aL = Math.abs(chL[i]);
+      const aR = Math.abs(chR[i]);
+      if (aL > peakL) peakL = aL;
+      if (aR > peakR) peakR = aR;
+    }
+    liveStereoBarsL.push(Math.min(1, peakL * 2.4));
+    liveStereoBarsR.push(Math.min(1, peakR * 2.4));
+    if (liveStereoBarsL.length > 96) liveStereoBarsL.shift();
+    if (liveStereoBarsR.length > 96) liveStereoBarsR.shift();
+  };
+  recSourceNode.connect(recProcessor);
+  recProcessor.connect(ctx.destination);
+
+  isRecording = true;
+  isPaused = false;
+  recElapsedMs = 0;
+  recSegmentStart = Date.now();
+  document.getElementById('btnRecStart').disabled = true;
+  const btnPause = document.getElementById('btnRecPause');
+  btnPause.disabled = false;
+  btnPause.textContent = '❚❚ Pausa';
+  btnPause.className = 'btn-white';
+  document.getElementById('btnRecStop').disabled = false;
+  const rb = document.getElementById('recBadge');
+  rb.textContent = 'IN REGISTRAZIONE';
+  rb.classList.remove('paused');
+  rb.classList.add('rec');
+
+  const tsEl = document.getElementById('trackStage');
+  tsEl.classList.remove('paused', 'active-track');
+  tsEl.classList.add('recording');
+  document.getElementById('trackStageLabel').textContent = '● REGISTRAZIONE STEREO IN CORSO (L / R)';
+
+  recTimerInterval = setInterval(() => {
+    const totalMs = recElapsedMs + (isPaused ? 0 : (Date.now() - recSegmentStart));
+    const sec = Math.floor(totalMs / 1000);
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    document.getElementById('recTimer').textContent = m + ':' + s;
+  }, 250);
+}
+
+function togglePauseRecording() {
+  if (!isRecording) return;
+  const btnPause = document.getElementById('btnRecPause');
+  const rb = document.getElementById('recBadge');
+  const tsEl = document.getElementById('trackStage');
+  if (!isPaused) {
+    isPaused = true;
+    recElapsedMs += Date.now() - recSegmentStart;
+    btnPause.textContent = '▶ Riprendi';
+    btnPause.className = 'btn-green';
+    rb.textContent = 'IN PAUSA';
+    rb.classList.remove('rec');
+    rb.classList.add('paused');
+    tsEl.classList.remove('recording');
+    tsEl.classList.add('paused');
+    document.getElementById('trackStageLabel').textContent = '❚❚ REGISTRAZIONE IN PAUSA — Premi Riprendi o Stop';
+  } else {
+    isPaused = false;
+    recSegmentStart = Date.now();
+    btnPause.textContent = '❚❚ Pausa';
+    btnPause.className = 'btn-white';
+    rb.textContent = 'IN REGISTRAZIONE';
+    rb.classList.remove('paused');
+    rb.classList.add('rec');
+    tsEl.classList.remove('paused');
+    tsEl.classList.add('recording');
+    document.getElementById('trackStageLabel').textContent = '● REGISTRAZIONE STEREO IN CORSO (L / R)';
+  }
+}
+
+function stopRecording() {
+  isRecording = false;
+  isPaused = false;
+  clearInterval(recTimerInterval);
+  if (recProcessor) { recProcessor.disconnect(); recProcessor = null; }
+  if (recSourceNode) { recSourceNode.disconnect(); recSourceNode = null; }
+
+  document.getElementById('btnRecStart').disabled = false;
+  const btnPause = document.getElementById('btnRecPause');
+  btnPause.disabled = true;
+  btnPause.textContent = '❚❚ Pausa';
+  btnPause.className = 'btn-white';
+  document.getElementById('btnRecStop').disabled = true;
+  const rb = document.getElementById('recBadge');
+  rb.textContent = 'Pronto';
+  rb.classList.remove('rec', 'paused');
+
+  const statusEl = document.getElementById('encodingStatus');
+  statusEl.style.display = 'block';
+  statusEl.textContent = 'Elaborazione file audio in corso...';
+
+  setTimeout(() => {
+    const left = mergeBuffers(leftChannelData);
+    const right = mergeBuffers(rightChannelData);
+    let blob;
+    if (typeof lamejs !== 'undefined') {
+      blob = encodeMP3(left, right, recSampleRate);
+      lastAudioExt = 'mp3';
+    } else {
+      blob = encodeWAV(left, right, recSampleRate);
+      lastAudioExt = 'wav';
+    }
+    if (lastAudioBlobUrl) URL.revokeObjectURL(lastAudioBlobUrl);
+    lastAudioBlob = blob;
+    lastAudioBlobUrl = URL.createObjectURL(blob);
+
+    const ts = new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '-');
+    lastAudioFileName = 'intervista-' + ts + '.' + lastAudioExt;
+    const sizeKB = Math.max(1, Math.round(blob.size / 1024));
+    const sizeLabel = sizeKB > 1024 ? (sizeKB / 1024).toFixed(2) + ' MB' : sizeKB + ' KB';
+
+    recordedPeaksL = computePeaks(left, 140);
+    recordedPeaksR = computePeaks(right, 140);
+
+    document.getElementById('recordedFileName').textContent = lastAudioFileName;
+    const sizeBadge = document.getElementById('recordedFileSize');
+    sizeBadge.textContent = lastAudioExt.toUpperCase() + ' • ' + sizeLabel;
+    sizeBadge.classList.add('live');
+
+    document.getElementById('recordedPlayer').src = lastAudioBlobUrl;
+    const dl = document.getElementById('downloadAudioLink');
+    dl.href = lastAudioBlobUrl;
+    dl.download = lastAudioFileName;
+
+    const pb = document.getElementById('playerBox');
+    pb.classList.remove('is-placeholder');
+    pb.classList.add('is-active');
+    setPlayerButtonsEnabled(true);
+
+    const tsEl = document.getElementById('trackStage');
+    tsEl.classList.remove('recording', 'paused');
+    tsEl.classList.add('active-track');
+    document.getElementById('trackStageLabel').textContent = 'TRACCIA STEREO ATTIVA: ' + lastAudioFileName + ' (clicca sulla forma d\'onda per spostarti)';
+
+    statusEl.style.display = 'none';
+  }, 120);
+}
+
+function computePeaks(samples, numBars) {
+  const peaks = new Array(numBars).fill(0);
+  if (!samples || samples.length === 0) return peaks;
+  const step = Math.max(1, Math.floor(samples.length / numBars));
+  for (let i = 0; i < numBars; i++) {
+    let max = 0;
+    const start = i * step;
+    const end = Math.min(samples.length, start + step);
+    for (let j = start; j < end; j += 4) {
+      const v = Math.abs(samples[j]);
+      if (v > max) max = v;
+    }
+    peaks[i] = Math.max(0.04, Math.min(1, max * 1.45));
+  }
+  return peaks;
+}
+
+function setPlayerButtonsEnabled(enabled) {
+  ['btnReplayAudio', 'btnDownloadAudio', 'btnPlayerShare', 'btnEmailAudio', 'btnCoverAudio', 'btnDeleteAudio'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = !enabled;
+  });
+}
+
+// ===== RIASCOLTA, CANCELLA E INVIA FILE VIA EMAIL =====
+function toggleReplayAudio() {
+  const rp = document.getElementById('recordedPlayer');
+  if (!rp.src) return;
+  if (rp.paused) {
+    rp.play().catch(()=>{});
+  } else {
+    rp.pause();
+  }
+}
+
+function deleteRecording() {
+  if (!lastAudioBlobUrl) return;
+  if (!confirm('Vuoi davvero cancellare la registrazione corrente? L\'operazione non è reversibile.')) return;
+
+  const rp = document.getElementById('recordedPlayer');
+  rp.pause();
+  rp.removeAttribute('src');
+  rp.load();
+
+  URL.revokeObjectURL(lastAudioBlobUrl);
+  lastAudioBlobUrl = null;
+  lastAudioBlob = null;
+  lastAudioFileName = '';
+  leftChannelData = [];
+  rightChannelData = [];
+  recordedPeaksL = null;
+  recordedPeaksR = null;
+
+  const pb = document.getElementById('playerBox');
+  pb.classList.remove('is-active');
+  pb.classList.add('is-placeholder');
+  setPlayerButtonsEnabled(false);
+
+  document.getElementById('recordedFileName').textContent = 'Traccia audio di esempio (nessuna registrazione attiva)';
+  const sizeBadge = document.getElementById('recordedFileSize');
+  sizeBadge.textContent = 'In attesa di REC';
+  sizeBadge.classList.remove('live');
+
+  const tsEl = document.getElementById('trackStage');
+  tsEl.classList.remove('recording', 'paused', 'active-track');
+  document.getElementById('trackStageLabel').textContent = 'Traccia Stereo di Anteprima (fittizia) — Qui apparirà la tua intervista';
+
+  document.getElementById('recTimer').textContent = '00:00';
+  document.getElementById('btnReplayAudio').textContent = 'Riascolta';
+  document.getElementById('emailAudioHint').style.display = 'none';
+  document.getElementById('shareStatusHint').style.display = 'none';
+}
+
+async function shareRecordingOrLink() {
+  const hint = document.getElementById('shareStatusHint');
+  const showHint = (msg) => {
+    if (!hint) return;
+    hint.textContent = msg;
+    hint.style.display = 'block';
+  };
+
+  // Se c'e' una registrazione pronta, condividi il file audio
+  if (lastAudioBlob && lastAudioFileName) {
+    try {
+      const mime = lastAudioExt === 'mp3' ? 'audio/mpeg' : 'audio/wav';
+      const file = new File([lastAudioBlob], lastAudioFileName, { type: mime });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: 'Intervista Podcast',
+          text: 'Ecco la registrazione audio: ' + lastAudioFileName,
+          files: [file]
+        });
+        showHint('File "' + lastAudioFileName + '" condiviso.');
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+    // Fallback desktop: scarica il file e avvisa come allegarlo
+    const dl = document.getElementById('downloadAudioLink');
+    if (dl) dl.click();
+    showHint('Il browser su questo PC non supporta la condivisione diretta del file: "' + lastAudioFileName + '" è stato salvato nella cartella Download pronto da inviare su WhatsApp, Telegram o Email.');
+    return;
+  }
+
+  // Se non c'e' ancora una registrazione, condividi il link della stanza live
+  const link = document.getElementById('inviteLinkInput').value;
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: 'PodCast Studio Live',
+        text: 'Collegati in diretta audio per l\'intervista:',
+        url: link
+      });
+      showHint('Link della diretta condiviso.');
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(link);
+    showHint('Nessuna registrazione presente: ho copiato negli appunti il link di invito alla diretta.');
+  } catch (e) {
+    showHint('Nessuna registrazione presente: usa il link di invito qui sopra per condividere la diretta.');
+  }
+}
+
+function emailRecordedAudio() {
+  if (!lastAudioBlobUrl || !lastAudioFileName) return;
+
+  const dl = document.getElementById('downloadAudioLink');
+  dl.click();
+
+  const to = document.getElementById('guestEmailInput').value.trim();
+  const subject = encodeURIComponent('Registrazione intervista: ' + lastAudioFileName);
+  const body = encodeURIComponent(
+    'Ciao,\n\nin allegato trovi la registrazione audio della nostra intervista (' + lastAudioFileName + ').\n\nUn saluto!'
+  );
+
+  const hint = document.getElementById('emailAudioHint');
+  hint.style.display = 'block';
+  hint.textContent = 'File "' + lastAudioFileName + '" salvato nella cartella Download e programma email aperto: allega il file scaricato prima di inviare (i browser non permettono di allegare file in automatico via mailto).';
+
+  setTimeout(() => {
+    window.location.href = 'mailto:' + encodeURIComponent(to) + '?subject=' + subject + '&body=' + body;
+  }, 250);
+}
+
+function mergeBuffers(chunks) {
+  let len = 0;
+  chunks.forEach(c => len += c.length);
+  const res = new Float32Array(len);
+  let off = 0;
+  chunks.forEach(c => { res.set(c, off); off += c.length; });
+  return res;
+}
+
+function floatTo16Bit(arr) {
+  const out = new Int16Array(arr.length);
+  for (let i = 0; i < arr.length; i++) {
+    const s = Math.max(-1, Math.min(1, arr[i]));
+    out[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+  }
+  return out;
+}
+
+function encodeMP3(left, right, sr) {
+  const mp3enc = new lamejs.Mp3Encoder(2, sr, 128);
+  const l16 = floatTo16Bit(left);
+  const r16 = floatTo16Bit(right);
+  const mp3Data = [];
+  const blockSize = 1152;
+  for (let i = 0; i < l16.length; i += blockSize) {
+    const lChunk = l16.subarray(i, i + blockSize);
+    const rChunk = r16.subarray(i, i + blockSize);
+    const buf = mp3enc.encodeBuffer(lChunk, rChunk);
+    if (buf.length > 0) mp3Data.push(buf);
+  }
+  const end = mp3enc.flush();
+  if (end.length > 0) mp3Data.push(end);
+  return new Blob(mp3Data, { type: 'audio/mp3' });
+}
+
+function encodeWAV(left, right, sr) {
+  const l16 = floatTo16Bit(left);
+  const r16 = floatTo16Bit(right);
+  const numSamples = l16.length;
+  const buffer = new ArrayBuffer(44 + numSamples * 4);
+  const view = new DataView(buffer);
+  const writeStr = (o, s) => { for (let i=0; i<s.length; i++) view.setUint8(o+i, s.charCodeAt(i)); };
+  writeStr(0, 'RIFF'); view.setUint32(4, 36 + numSamples * 4, true);
+  writeStr(8, 'WAVE'); writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 2, true);
+  view.setUint32(24, sr, true); view.setUint32(28, sr * 4, true);
+  view.setUint16(32, 4, true); view.setUint16(34, 16, true);
+  writeStr(36, 'data'); view.setUint32(40, numSamples * 4, true);
+  let pos = 44;
+  for (let i = 0; i < numSamples; i++) {
+    view.setInt16(pos, l16[i], true); pos += 2;
+    view.setInt16(pos, r16[i], true); pos += 2;
+  }
+  return new Blob([view], { type: 'audio/wav' });
+}
+
+// ===== VU METER & FORMA D'ONDA STEREO (L / R) =====
+function startVisualLoops() {
+  const wCanvas = document.getElementById('waveCanvas');
+  const wCtx = wCanvas.getContext('2d');
+  const buf = new Uint8Array(128);
+  const rp = document.getElementById('recordedPlayer');
+
+  function drawStereoTrack(peaksL, peaksR, mode, progress) {
+    const W = wCanvas.width;
+    const H = wCanvas.height;
+    const midY = H / 2;
+    const chH = H / 2;
+    const padLeft = 36;
+    const trackW = W - padLeft - 10;
+
+    // Sfondo scuro professionale
+    wCtx.fillStyle = '#070c18';
+    wCtx.fillRect(0, 0, W, H);
+
+    // Fasce sottili per L e R
+    wCtx.fillStyle = 'rgba(255, 255, 255, 0.025)';
+    wCtx.fillRect(padLeft, 4, trackW, chH - 8);
+    wCtx.fillRect(padLeft, midY + 4, trackW, chH - 8);
+
+    // Linee centrali dei due canali stereo e divisore centrale
+    wCtx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    wCtx.lineWidth = 1;
+    wCtx.beginPath();
+    wCtx.moveTo(padLeft, chH / 2);
+    wCtx.lineTo(W - 10, chH / 2);
+    wCtx.moveTo(padLeft, midY + chH / 2);
+    wCtx.lineTo(W - 10, midY + chH / 2);
+    wCtx.stroke();
+
+    wCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    wCtx.beginPath();
+    wCtx.moveTo(0, midY);
+    wCtx.lineTo(W, midY);
+    wCtx.stroke();
+
+    // Etichette L e R a sinistra
+    wCtx.font = '800 13px sans-serif';
+    wCtx.textAlign = 'center';
+    wCtx.textBaseline = 'middle';
+    wCtx.fillStyle = mode === 'placeholder' ? '#64748b' : (mode === 'paused' ? '#f59e0b' : '#38bdf8');
+    wCtx.fillText('L', 18, chH / 2);
+    wCtx.fillStyle = mode === 'placeholder' ? '#64748b' : (mode === 'paused' ? '#f59e0b' : '#10b981');
+    wCtx.fillText('R', 18, midY + chH / 2);
+
+    // Disegna le barre stereo L e R
+    const count = peaksL.length;
+    const stepX = trackW / count;
+    const barW = Math.max(2, stepX - 2);
+    const maxAmp = (chH / 2) - 8;
+
+    for (let i = 0; i < count; i++) {
+      const x = padLeft + i * stepX;
+      const hL = Math.max(3, peaksL[i] * maxAmp);
+      const hR = Math.max(3, peaksR[i] * maxAmp);
+      const ratio = i / count;
+
+      if (mode === 'placeholder') {
+        wCtx.fillStyle = 'rgba(148, 163, 184, 0.28)';
+        wCtx.fillRect(x, (chH / 2) - hL, barW, hL * 2);
+        wCtx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+        wCtx.fillRect(x, (midY + chH / 2) - hR, barW, hR * 2);
+      } else if (mode === 'recording') {
+        wCtx.fillStyle = '#38bdf8';
+        wCtx.fillRect(x, (chH / 2) - hL, barW, hL * 2);
+        wCtx.fillStyle = '#10b981';
+        wCtx.fillRect(x, (midY + chH / 2) - hR, barW, hR * 2);
+      } else if (mode === 'paused') {
+        wCtx.fillStyle = 'rgba(245, 158, 11, 0.78)';
+        wCtx.fillRect(x, (chH / 2) - hL, barW, hL * 2);
+        wCtx.fillStyle = 'rgba(251, 191, 36, 0.65)';
+        wCtx.fillRect(x, (midY + chH / 2) - hR, barW, hR * 2);
+      } else if (mode === 'active') {
+        const played = progress > 0 && ratio <= progress;
+        wCtx.fillStyle = played ? '#60a5fa' : 'rgba(56, 189, 248, 0.75)';
+        wCtx.fillRect(x, (chH / 2) - hL, barW, hL * 2);
+        wCtx.fillStyle = played ? '#34d399' : 'rgba(16, 185, 129, 0.72)';
+        wCtx.fillRect(x, (midY + chH / 2) - hR, barW, hR * 2);
+      }
+    }
+
+    // Cursore di riproduzione sulla traccia attiva
+    if (mode === 'active' && progress > 0) {
+      const cx = padLeft + progress * trackW;
+      wCtx.strokeStyle = '#ffffff';
+      wCtx.lineWidth = 2;
+      wCtx.beginPath();
+      wCtx.moveTo(cx, 2);
+      wCtx.lineTo(cx, H - 2);
+      wCtx.stroke();
+    }
+
+    // Scritta centrale discreta quando è in modalità fittizia
+    if (mode === 'placeholder') {
+      wCtx.fillStyle = 'rgba(7, 12, 24, 0.72)';
+      const boxW = 430, boxH = 30;
+      wCtx.fillRect((W - boxW) / 2, (H - boxH) / 2, boxW, boxH);
+      wCtx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+      wCtx.lineWidth = 1;
+      wCtx.strokeRect((W - boxW) / 2, (H - boxH) / 2, boxW, boxH);
+      wCtx.fillStyle = '#cbd5e1';
+      wCtx.font = '700 12px sans-serif';
+      wCtx.fillText('TRACCIA STEREO DI ESEMPIO (L / R) — PREMI ● REC PER REGISTRARE', W / 2, H / 2);
+    }
+  }
+
+  function frame() {
+    if (hostAnalyser) {
+      hostAnalyser.getByteTimeDomainData(buf);
+      let m = 0; for (let i=0; i<buf.length; i++) m = Math.max(m, Math.abs(buf[i]-128));
+      document.getElementById('hostVu').style.width = Math.min(100, (m/64)*100) + '%';
+    }
+    if (guestAnalyser) {
+      guestAnalyser.getByteTimeDomainData(buf);
+      let m = 0; for (let i=0; i<buf.length; i++) m = Math.max(m, Math.abs(buf[i]-128));
+      document.getElementById('guestVu').style.width = Math.min(100, (m/64)*100) + '%';
+    }
+
+    if (isRecording) {
+      drawStereoTrack(liveStereoBarsL, liveStereoBarsR, isPaused ? 'paused' : 'recording', 0);
+    } else if (recordedPeaksL && recordedPeaksR) {
+      const prog = (rp && rp.duration > 0) ? (rp.currentTime / rp.duration) : 0;
+      drawStereoTrack(recordedPeaksL, recordedPeaksR, 'active', prog);
+    } else {
+      drawStereoTrack(DUMMY_PEAKS_L, DUMMY_PEAKS_R, 'placeholder', 0);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+// ===== COPERTINA MULTIMEDIALE =====
+function applyPalette(c1, c2, acc) {
+  document.getElementById('colBg1').value = c1;
+  document.getElementById('colBg2').value = c2;
+  document.getElementById('colAcc').value = acc;
+  savePalette();
+  drawCover();
+}
+function savePalette() {
+  try {
+    localStorage.setItem('psl_palette', JSON.stringify({
+      c1: document.getElementById('colBg1').value,
+      c2: document.getElementById('colBg2').value,
+      acc: document.getElementById('colAcc').value
+    }));
+  } catch(e) {}
+}
+function loadSavedPalette() {
+  try {
+    const p = JSON.parse(localStorage.getItem('psl_palette'));
+    if (p) {
+      document.getElementById('colBg1').value = p.c1;
+      document.getElementById('colBg2').value = p.c2;
+      document.getElementById('colAcc').value = p.acc;
+    }
+  } catch(e) {}
+}
+
+function resizeCoverCanvas() {
+  const c = document.getElementById('coverCanvas');
+  const fmt = document.getElementById('coverFormat').value;
+  if (fmt === '1:1') { c.width = 800; c.height = 800; }
+  else if (fmt === '16:9') { c.width = 960; c.height = 540; }
+  else { c.width = 540; c.height = 960; }
+  drawCover();
+}
+
+function loadCoverImage(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => { coverImg = img; drawCover(); };
+  img.src = URL.createObjectURL(f);
+}
+
+function sendAudioToCover() {
+  if (!lastAudioBlobUrl) return;
+  attachCoverAudio(lastAudioBlobUrl, 'Intervista registrata collegata alla copertina.');
+  document.querySelectorAll('.tab-btn')[1].click();
+}
+
+function loadCoverAudio(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  attachCoverAudio(URL.createObjectURL(f), 'Audio caricato: ' + f.name);
+}
+
+function attachCoverAudio(url, label) {
+  coverAudioEl.src = url;
+  coverAudioEl.crossOrigin = 'anonymous';
+  document.getElementById('coverAudioStatus').textContent = label;
+  document.getElementById('btnPlayCoverAudio').disabled = false;
+  const ctx = ensureAudioCtx();
+  if (!coverAudioSrc) {
+    coverAudioSrc = ctx.createMediaElementSource(coverAudioEl);
+    coverAnalyser = ctx.createAnalyser();
+    coverAnalyser.fftSize = 64;
+    coverAudioSrc.connect(coverAnalyser);
+    coverAnalyser.connect(ctx.destination);
+  }
+}
+
+function toggleCoverAudioPreview() {
+  const btn = document.getElementById('btnPlayCoverAudio');
+  if (coverAudioEl.paused) {
+    ensureAudioCtx();
+    coverAudioEl.play();
+    btn.textContent = 'Pausa Anteprima';
+    animateCover();
+  } else {
+    coverAudioEl.pause();
+    btn.textContent = 'Ascolta Anteprima con Onda';
+    cancelAnimationFrame(coverAnimId);
+  }
+}
+
+function animateCover() {
+  drawCover(true);
+  if (!coverAudioEl.paused || isPromoRecording) {
+    coverAnimId = requestAnimationFrame(animateCover);
+  }
+}
+
+function drawCover(animated = false) {
+  const c = document.getElementById('coverCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const c1 = document.getElementById('colBg1').value;
+  const c2 = document.getElementById('colBg2').value;
+  const acc = document.getElementById('colAcc').value;
+
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, c1);
+  grad.addColorStop(1, c2);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  if (coverImg) {
+    ctx.save();
+    const size = Math.min(W, H) * 0.38;
+    const cx = W / 2;
+    const cy = H * 0.34;
+    ctx.beginPath();
+    ctx.arc(cx, cy, size / 2, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+    const scale = Math.max(size / coverImg.width, size / coverImg.height);
+    const iw = coverImg.width * scale;
+    const ih = coverImg.height * scale;
+    ctx.drawImage(coverImg, cx - iw / 2, cy - ih / 2, iw, ih);
+    ctx.restore();
+    ctx.strokeStyle = acc;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, size / 2 + 4, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  const brand = document.getElementById('covBrand').value.toUpperCase();
+  ctx.fillStyle = acc;
+  ctx.font = 'bold ' + Math.round(W * 0.032) + 'px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(brand, W / 2, H * 0.1);
+
+  const title = document.getElementById('covTitle').value;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 ' + Math.round(W * 0.062) + 'px sans-serif';
+  const titleY = coverImg ? H * 0.65 : H * 0.45;
+  wrapText(ctx, title, W / 2, titleY, W * 0.85, Math.round(W * 0.072));
+
+  const sub = document.getElementById('covSub').value;
+  ctx.fillStyle = 'rgba(255,255,255,0.82)';
+  ctx.font = '500 ' + Math.round(W * 0.036) + 'px sans-serif';
+  ctx.fillText(sub, W / 2, titleY + Math.round(W * 0.12));
+
+  const bars = 28;
+  const barW = (W * 0.72) / bars;
+  const startX = W * 0.14;
+  const baseY = H * 0.88;
+  let freqData = null;
+  if (animated && coverAnalyser) {
+    freqData = new Uint8Array(coverAnalyser.frequencyBinCount);
+    coverAnalyser.getByteFrequencyData(freqData);
+  }
+  ctx.fillStyle = acc;
+  for (let i = 0; i < bars; i++) {
+    let val = 0.25 + 0.55 * Math.abs(Math.sin(i * 0.55 + (animated ? Date.now() * 0.005 : 1)));
+    if (freqData) val = Math.max(0.12, freqData[i % freqData.length] / 255);
+    const bh = val * (H * 0.13);
+    ctx.fillRect(startX + i * barW + 2, baseY - bh / 2, barW - 5, bh);
+  }
+}
+
+function wrapText(ctx, text, x, y, maxW, lineH) {
+  const words = text.split(' ');
+  let line = '';
+  let cy = y;
+  for (let n = 0; n < words.length; n++) {
+    const test = line + words[n] + ' ';
+    if (ctx.measureText(test).width > maxW && n > 0) {
+      ctx.fillText(line.trim(), x, cy);
+      line = words[n] + ' ';
+      cy += lineH;
+    } else {
+      line = test;
+    }
+  }
+  ctx.fillText(line.trim(), x, cy);
+}
+
+function exportCoverPNG() {
+  drawCover(false);
+  const a = document.createElement('a');
+  a.download = 'copertina-podcast.png';
+  a.href = document.getElementById('coverCanvas').toDataURL('image/png');
+  a.click();
+}
+
+function togglePromoRecording() {
+  const btn = document.getElementById('btnPromoVid');
+  if (!isPromoRecording) {
+    const c = document.getElementById('coverCanvas');
+    const stream = c.captureStream(30);
+    if (coverAudioEl.src) {
+      ensureAudioCtx();
+      const dest = audioCtx.createMediaStreamDestination();
+      if (coverAudioSrc) coverAudioSrc.connect(dest);
+      dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+      coverAudioEl.currentTime = 0;
+      coverAudioEl.play();
+    }
+    promoChunks = [];
+    promoRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+    promoRecorder.ondataavailable = e => { if (e.data.size > 0) promoChunks.push(e.data); };
+    promoRecorder.onstop = () => {
+      const blob = new Blob(promoChunks, { type: 'video/webm' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'promo-podcast.webm';
+      a.click();
+    };
+    promoRecorder.start();
+    isPromoRecording = true;
+    btn.textContent = 'Ferma e Scarica Video Promo';
+    btn.classList.replace('btn-primary', 'btn-red');
+    animateCover();
+  } else {
+    isPromoRecording = false;
+    promoRecorder.stop();
+    if (!coverAudioEl.paused) coverAudioEl.pause();
+    btn.textContent = 'Registra Video Promo (.webm)';
+    btn.classList.replace('btn-red', 'btn-primary');
+  }
+}
+
+function exportEmbedCard() {
+  drawCover(false);
+  const imgData = document.getElementById('coverCanvas').toDataURL('image/png');
+  const title = document.getElementById('covTitle').value;
+  const sub = document.getElementById('covSub').value;
+  const cardHtml = `<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:sans-serif;background:#0b101b;color:#fff;display:flex;justify-content:center;padding:24px}.card{max-width:420px;background:#131b2e;border-radius:16px;overflow:hidden;border:1px solid #273554;box-shadow:0 12px 30px rgba(0,0,0,.5)}img{width:100%;display:block}.info{padding:16px}h2{margin:0 0 6px;font-size:1.2rem}p{margin:0 0 12px;color:#94a3b8;font-size:.9rem}audio{width:100%}</style></head><body><div class="card"><img src="${imgData}" alt="Copertina"><div class="info"><h2>${title}</h2><p>${sub}</p><audio controls src="intervista-podcast.mp3"></audio></div></div></body></html>`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([cardHtml], { type: 'text/html' }));
+  a.download = 'card-player-podcast.html';
+  a.click();
+}
+
+// ===== SCARICA PROGRAMMA PULITO SU PC =====
+function downloadSelf() {
+  const clone = document.documentElement.cloneNode(true);
+
+  // Ripristina stato pulito iniziale nella copia esportata
+  const resetClass = (id, cls) => { const el = clone.querySelector('#' + id); if (el) el.classList.remove(cls); };
+  resetClass('guestBanner', 'connected');
+  resetClass('guestCard', 'guest-active');
+  resetClass('entryModal', 'show');
+  resetClass('playerBox', 'is-active');
+  const pbClone = clone.querySelector('#playerBox');
+  if (pbClone) pbClone.classList.add('is-placeholder');
+  resetClass('trackStage', 'recording');
+  resetClass('trackStage', 'paused');
+  resetClass('trackStage', 'active-track');
+  resetClass('recordedFileSize', 'live');
+  resetClass('peerStatusBadge', 'live');
+  resetClass('hostMicBadge', 'live');
+  resetClass('guestCardBadge', 'live');
+  resetClass('recBadge', 'rec');
+
+  const setText = (id, txt) => { const el = clone.querySelector('#' + id); if (el) el.textContent = txt; };
+  setText('bannerTitle', 'In attesa dell\'ospite...');
+  setText('bannerSub', 'Invia il link qui sotto via email o WhatsApp. Appena entra sentirai un doppio bip.');
+  setText('peerStatusBadge', 'Avvio rete...');
+  setText('hostMicBadge', 'Spento');
+  setText('guestCardTitle', 'Canale 2 — Ospite');
+  setText('guestCardBadge', 'In attesa');
+  setText('guestCardInfo', 'Nessun ospite collegato. Il bordo diventerà verde acceso all\'ingresso.');
+  setText('recBadge', 'Pronto');
+  setText('recTimer', '00:00');
+  setText('btnReplayAudio', 'Riascolta');
+  setText('trackStageLabel', 'Traccia Stereo di Anteprima (fittizia) — Qui apparirà la tua intervista');
+  setText('recordedFileName', 'Traccia audio di esempio (nessuna registrazione attiva)');
+  setText('recordedFileSize', 'In attesa di REC');
+  ['btnReplayAudio', 'btnDownloadAudio', 'btnPlayerShare', 'btnEmailAudio', 'btnCoverAudio', 'btnDeleteAudio'].forEach(id => {
+    const b = clone.querySelector('#' + id);
+    if (b) b.disabled = true;
+  });
+
+  const btnMic = clone.querySelector('#btnStartMic');
+  if (btnMic) { btnMic.disabled = false; btnMic.textContent = 'Attiva Microfono Regia'; }
+  const btnRecStart = clone.querySelector('#btnRecStart');
+  if (btnRecStart) btnRecStart.disabled = false;
+  resetClass('recBadge', 'paused');
+  const btnRecPause = clone.querySelector('#btnRecPause');
+  if (btnRecPause) { btnRecPause.disabled = true; btnRecPause.textContent = '❚❚ Pausa'; btnRecPause.className = 'btn-white'; }
+  const btnRecStop = clone.querySelector('#btnRecStop');
+  if (btnRecStop) btnRecStop.disabled = true;
+  const btnDisc = clone.querySelector('#btnDisconnectGuest');
+  if (btnDisc) btnDisc.style.display = 'none';
+  const fileNotice = clone.querySelector('#fileProtocolNotice');
+  if (fileNotice) fileNotice.style.display = 'none';
+  const emailHint = clone.querySelector('#emailAudioHint');
+  if (emailHint) { emailHint.style.display = 'none'; emailHint.textContent = ''; }
+  const shareHint = clone.querySelector('#shareStatusHint');
+  if (shareHint) { shareHint.style.display = 'none'; shareHint.textContent = ''; }
+  const inv = clone.querySelector('#inviteLinkInput');
+  if (inv) inv.setAttribute('value', 'Generazione link stanza in corso...');
+  const rp = clone.querySelector('#recordedPlayer');
+  if (rp) rp.removeAttribute('src');
+  const dl = clone.querySelector('#downloadAudioLink');
+  if (dl) dl.removeAttribute('href');
+  const hostVu = clone.querySelector('#hostVu');
+  if (hostVu) hostVu.style.width = '0%';
+  const guestVu = clone.querySelector('#guestVu');
+  if (guestVu) guestVu.style.width = '0%';
+
+  const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'podcast-studio-live.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+</script>
+</body>
+</html>
